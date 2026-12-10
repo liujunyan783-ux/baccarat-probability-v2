@@ -14,15 +14,15 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Check Root Directory
-        run: ls -la
-
       - name: Extract project ZIP
         run: |
           unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
 
-      - name: Check Extracted Directory
-        run: ls -la
+      - name: Fix JVM Target Compatibility
+        run: |
+          find . -name "build.gradle" -exec sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' {} +
+          find . -name "build.gradle" -exec sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' {} +
+          find . -name "build.gradle" -exec sed -i 's/jvmTarget = "11"/jvmTarget = "17"/g' {} +
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
