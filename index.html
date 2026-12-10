@@ -20,7 +20,6 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
-        /* 算牌区 */
         .card-area { padding: 8px 10px; border-bottom: 1px solid #333; background: #111; }
         .card-title { font-size: 12px; color: #888; display: flex; justify-content: space-between; margin-bottom: 5px; }
         .card-buttons { display: flex; gap: 4px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 8px; }
@@ -28,18 +27,32 @@
         .btn-card:active { background: #333; }
         .btn-card-undo { background: #331111; color: #ff6666; border-color: #552222; }
 
-        /* 发牌展示区 */
-        .played-area { display: flex; flex-wrap: wrap; gap: 4px; max-height: 60px; overflow-y: auto; background: #000; padding: 5px; border-radius: 4px; border: 1px dashed #444; }
+        .played-area { display: flex; flex-wrap: wrap; gap: 4px; max-height: 40px; overflow-y: auto; background: #000; padding: 5px; border-radius: 4px; border: 1px dashed #444; }
         .played-card { background: #222; color: #d4af37; font-size: 12px; padding: 2px 6px; border-radius: 3px; border: 1px solid #555; }
 
-        .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
-        .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
+        /* 路单区 */
+        .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; display: flex; flex-direction: column; }
         
-        .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; }
+        /* 切换标签 */
+        .tabs { display: flex; margin-bottom: 8px; background: #1a1a1a; border-radius: 5px; overflow: hidden; border: 1px solid #333; }
+        .tab { flex: 1; padding: 8px 0; text-align: center; font-size: 14px; color: #888; cursor: pointer; }
+        .tab.active { background: #333; color: #d4af37; font-weight: bold; }
+
+        .road-title { font-size: 12px; margin-bottom: 5px; color: #888; display: flex; justify-content: space-between;}
+        
+        /* 珠盘路布局 */
+        .bead-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; }
         .cell { height: 40px; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 16px; }
         .cell.B { color: #ff4444; border-color: #ff4444; background: rgba(255, 68, 68, 0.1); }
         .cell.P { color: #4444ff; border-color: #4444ff; background: rgba(68, 68, 255, 0.1); }
         .cell.T { color: #44ff44; border-color: #44ff44; background: rgba(68, 255, 68, 0.1); }
+
+        /* 大路布局 */
+        .big-road-grid { display: flex; gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; overflow-x: auto; min-height: 260px;}
+        .big-road-col { display: flex; flex-direction: column; gap: 4px; }
+        .big-cell { width: 32px; height: 32px; border: 1px solid #333; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 14px; }
+        .big-cell.B { border-color: #ff4444; color: #ff4444; background: rgba(255, 68, 68, 0.2); }
+        .big-cell.P { border-color: #4444ff; color: #4444ff; background: rgba(68, 68, 255, 0.2); }
 
         .footer { padding: 10px 15px; border-top: 1px solid #333; background: #111; display: flex; flex-direction: column; gap: 8px; }
         .action-row { display: flex; justify-content: space-between; gap: 8px; }
@@ -56,7 +69,7 @@
 <body>
     <div class="header">
         <div class="title">红蓝包赢 V3</div>
-        <div class="version">算牌版 V3.5 (已加入概率微调)</div>
+        <div class="version">双路版 V3.6 (大路算法已上线)</div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜概率</div>
@@ -91,19 +104,26 @@
             <button class="btn-card" onclick="inputCard(0)">10/J/Q/K</button>
             <button class="btn-card btn-card-undo" onclick="undoCard()">退牌</button>
         </div>
-        <!-- 新增：发牌显示区 -->
-        <div class="played-area" id="played-area">
-            <!-- 打出的牌会显示在这里 -->
-        </div>
+        <div class="played-area" id="played-area"></div>
     </div>
 
     <div class="road-container">
+        <!-- 切换标签 -->
+        <div class="tabs">
+            <div class="tab active" id="tab-bead" onclick="switchRoad('bead')">珠盘路</div>
+            <div class="tab" id="tab-big" onclick="switchRoad('big')">大路</div>
+        </div>
+        
         <div class="road-title">
-            <span>珠盘路 (8副牌)</span>
+            <span id="road-type-title">珠盘路 (按顺序记录)</span>
             <span id="stats-text">总局数: 0</span>
         </div>
-        <div class="road-grid" id="bead-plate">
-        </div>
+        
+        <!-- 珠盘路容器 -->
+        <div class="bead-grid" id="bead-plate" style="display: grid;"></div>
+        
+        <!-- 大路容器 -->
+        <div class="big-road-grid" id="big-road" style="display: none;"></div>
     </div>
 
     <div class="footer">
@@ -122,27 +142,27 @@
         let history = [];
         let resetConfirmState = false;
         let resetTimer = null;
+        let currentRoadType = 'bead'; // 'bead' 或 'big'
         
-        // 算牌相关
         let totalCards = 416;
         let cardHistory = []; 
-        // 记录每个点数剩余的牌数 (0代表10, J, Q, K)
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
         window.onload = function() { 
-            initGrid(); 
             updateUI(); 
         };
 
-        function initGrid() {
-            const grid = document.getElementById('bead-plate');
-            grid.innerHTML = '';
-            for (let i = 0; i < 36; i++) {
-                let cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.id = 'cell-' + i;
-                grid.appendChild(cell);
-            }
+        // 切换路单
+        function switchRoad(type) {
+            currentRoadType = type;
+            document.getElementById('tab-bead').className = type === 'bead' ? 'tab active' : 'tab';
+            document.getElementById('tab-big').className = type === 'big' ? 'tab active' : 'tab';
+            
+            document.getElementById('bead-plate').style.display = type === 'bead' ? 'grid' : 'none';
+            document.getElementById('big-road').style.display = type === 'big' ? 'flex' : 'none';
+            document.getElementById('road-type-title').innerText = type === 'bead' ? '珠盘路 (按顺序记录)' : '大路 (长龙与跳局)';
+            
+            updateUI();
         }
 
         function recordResult(type) {
@@ -160,7 +180,7 @@
             deckCount[val]--;
             cardHistory.push(val);
             updateCardDisplay();
-            calculateProbability(); // 每次录入牌后，重新计算概率
+            calculateProbability();
         }
 
         function undoCard() {
@@ -169,17 +189,14 @@
                 totalCards++;
                 deckCount[val]++;
                 updateCardDisplay();
-                calculateProbability(); // 撤销牌后，重新计算概率
+                calculateProbability();
             }
         }
 
-        // 更新牌面上显示的文字
         function updateCardDisplay() {
             document.getElementById('remain-cards').innerText = "剩余: " + totalCards + " 张";
             const area = document.getElementById('played-area');
-            area.innerHTML = ''; // 清空
-            
-            // 只显示最近的 20 张牌，避免太长
+            area.innerHTML = '';
             let recentCards = cardHistory.slice(-20);
             recentCards.forEach(val => {
                 let span = document.createElement('span');
@@ -189,57 +206,31 @@
             });
         }
 
-        // 核心：概率计算算法 (基于剩余牌权重的简易模拟)
         function calculateProbability() {
             if (totalCards === 416) {
-                // 初始状态恢复默认值
                 document.getElementById('prob-b').innerText = "45.86%";
                 document.getElementById('prob-p').innerText = "44.62%";
                 document.getElementById('prob-t').innerText = "9.52%";
                 return;
             }
-
-            // 计算总点数权重（简化版：闲家拿小牌更容易赢，庄家拿大牌更容易赢）
-            let totalWeight = 0;
             let pointSum = 0;
-            for (let i = 1; i <= 9; i++) {
-                totalWeight += deckCount[i];
-                pointSum += deckCount[i] * i;
-            }
-            pointSum += deckCount[0] * 10; // 10,J,Q,K 算作 10
-
-            // 概率基准
-            let bBase = 45.86;
-            let pBase = 44.62;
-            let tBase = 9.52;
-
-            // 剩余牌的平均点数（正常状态均值约等于 5.3）
+            for (let i = 1; i <= 9; i++) { pointSum += deckCount[i] * i; }
+            pointSum += deckCount[0] * 10;
             let avgPoint = pointSum / totalCards;
-            
-            // 偏移量：剩余牌越小，闲家胜率越高，反之庄家胜率越高
             let bias = (avgPoint - 5.3) * 1.5; 
 
-            let pProb = pBase - bias;
-            let bProb = bBase + bias;
-            
-            // 保证和局概率基本稳定
-            let tProb = tBase - (Math.abs(bias) * 0.1);
-
-            // 确保概率在合理范围内且相加等于 100
+            let bProb = 45.86 + bias;
+            let pProb = 44.62 - bias;
+            let tProb = 9.52 - (Math.abs(bias) * 0.1);
             let sum = bProb + pProb + tProb;
-            bProb = (bProb / sum) * 100;
-            pProb = (pProb / sum) * 100;
-            tProb = (tProb / sum) * 100;
-
-            // 更新界面
-            document.getElementById('prob-b').innerText = bProb.toFixed(2) + "%";
-            document.getElementById('prob-p').innerText = pProb.toFixed(2) + "%";
-            document.getElementById('prob-t').innerText = tProb.toFixed(2) + "%";
+            
+            document.getElementById('prob-b').innerText = ((bProb / sum) * 100).toFixed(2) + "%";
+            document.getElementById('prob-p').innerText = ((pProb / sum) * 100).toFixed(2) + "%";
+            document.getElementById('prob-t').innerText = ((tProb / sum) * 100).toFixed(2) + "%";
         }
 
         function resetGame() {
             const resetBtn = document.getElementById('reset-btn');
-            
             if (!resetConfirmState) {
                 resetConfirmState = true;
                 resetBtn.innerText = "确认清空?";
@@ -268,33 +259,96 @@
 
         function updateUI() {
             document.getElementById('stats-text').innerText = "总局数: " + history.length;
-            const grid = document.getElementById('bead-plate');
             
-            if (history.length > grid.children.length) {
-                let neededCells = Math.ceil(history.length / 6) * 6;
-                for (let i = grid.children.length; i < neededCells; i++) {
-                    let cell = document.createElement('div');
-                    cell.className = 'cell';
-                    grid.appendChild(cell);
-                }
+            if (currentRoadType === 'bead') {
+                renderBeadPlate();
+            } else {
+                renderBigRoad();
             }
+        }
 
-            for (let i = 0; i < grid.children.length; i++) {
-                let cell = grid.children[i];
-                cell.innerText = '';
+        // 绘制珠盘路
+        function renderBeadPlate() {
+            const grid = document.getElementById('bead-plate');
+            grid.innerHTML = '';
+            let numCells = Math.max(36, Math.ceil(history.length / 6) * 6);
+            
+            for (let i = 0; i < numCells; i++) {
+                let cell = document.createElement('div');
                 cell.className = 'cell';
-            }
-
-            history.forEach((type, index) => {
-                let cell = grid.children[index];
-                if (cell) {
+                if (i < history.length) {
+                    let type = history[i];
                     cell.innerText = type === 'B' ? '庄' : (type === 'P' ? '闲' : '和');
                     cell.classList.add(type);
                 }
+                grid.appendChild(cell);
+            }
+        }
+
+        // 绘制大路（算法核心）
+        function renderBigRoad() {
+            const bigRoad = document.getElementById('big-road');
+            bigRoad.innerHTML = '';
+
+            let bigRoadMap = []; // 存储坐标 { c: 列, r: 行, type: 结果 }
+            let currentCol = 0;
+            let currentRow = 0;
+            let lastType = null;
+
+            // 计算大路坐标
+            history.forEach(type => {
+                if (type === 'T') return; // 大路通常不显示和局
+
+                if (lastType === null) {
+                    bigRoadMap.push({ c: currentCol, r: currentRow, type: type });
+                    lastType = type;
+                } else if (type === lastType) {
+                    // 连庄/连闲：向右排
+                    currentCol++;
+                    bigRoadMap.push({ c: currentCol, r: currentRow, type: type });
+                } else {
+                    // 跳局：向下排
+                    currentRow++;
+                    if (currentRow >= 6) { // 超过6行换列
+                        currentRow = 0;
+                        currentCol++;
+                    }
+                    bigRoadMap.push({ c: currentCol, r: currentRow, type: type });
+                    lastType = type;
+                }
             });
+
+            if (bigRoadMap.length === 0) return;
+
+            // 找出最大列数
+            let maxCol = 0;
+            bigRoadMap.forEach(item => { if (item.c > maxCol) maxCol = item.c; });
+
+            // 动态创建列
+            for (let c = 0; c <= maxCol; c++) {
+                let colDiv = document.createElement('div');
+                colDiv.className = 'big-road-col';
+                
+                // 遍历 0-5 行
+                for (let r = 0; r < 6; r++) {
+                    let cell = document.createElement('div');
+                    cell.className = 'big-cell';
+                    
+                    // 查找当前列、当前行是否有数据
+                    let found = bigRoadMap.find(item => item.c === c && item.r === r);
+                    if (found) {
+                        cell.innerText = found.type === 'B' ? '庄' : '闲';
+                        cell.classList.add(found.type);
+                    } else {
+                        cell.style.border = 'none'; // 空格子不要边框
+                    }
+                    colDiv.appendChild(cell);
+                }
+                bigRoad.appendChild(colDiv);
+            }
             
-            const roadContainer = document.querySelector('.road-container');
-            roadContainer.scrollTop = roadContainer.scrollHeight;
+            // 滚动到最右侧
+            bigRoad.scrollLeft = bigRoad.scrollWidth;
         }
     </script>
 </body>
