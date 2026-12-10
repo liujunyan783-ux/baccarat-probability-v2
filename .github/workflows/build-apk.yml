@@ -18,17 +18,15 @@ jobs:
         run: |
           unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
 
-      - name: Fix Icon, Name and JVM Target
+      - name: Fix Icon, Name and Launcher
         run: |
           echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
           find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
           find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
           
-          # 强行创建一个 drawable 文件夹，并把图标放进去
           mkdir -p app/src/main/res/drawable
           cp icon.png app/src/main/res/drawable/ic_launcher.png
           
-          # 修改 APP 名称为 红蓝包赢，并替换图标，不碰原有的启动配置
           MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
           if [ -n "$MANIFEST" ]; then
             python3 -c "
@@ -41,6 +39,18 @@ jobs:
               if app is not None:
                   app.set('{http://schemas.android.com/apk/res/android}label', '红蓝包赢')
                   app.set('{http://schemas.android.com/apk/res/android}icon', '@drawable/ic_launcher')
+              
+              for act in root.findall('.//activity'):
+                  act_name = act.get('{http://schemas.android.com/apk/res/android}name')
+                  if act_name and 'MainActivity' in act_name:
+                      act.set('{http://schemas.android.com/apk/res/android}exported', 'true')
+                      for f in act.findall('intent-filter'):
+                          act.remove(f)
+                      intent = ET.SubElement(act, 'intent-filter')
+                      action = ET.SubElement(intent, 'action')
+                      action.set('{http://schemas.android.com/apk/res/android}name', 'android.intent.action.MAIN')
+                      category = ET.SubElement(intent, 'category')
+                      category.set('{http://schemas.android.com/apk/res/android}name', 'android.intent.category.LAUNCHER')
               tree.write(file_path, encoding='utf-8', xml_declaration=True)
           except Exception as e:
               print('Error modifying manifest:', e)
