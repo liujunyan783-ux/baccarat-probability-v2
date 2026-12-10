@@ -1,175 +1,117 @@
 <!DOCTYPE html>
-
 <html lang="zh-CN">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
     <title>红蓝包赢 V3</title>
-
     <style>
-
         * { box-sizing: border-box; margin: 0; padding: 0; }
-
         body { background-color: #0a0a0a; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-
         
-
-        /* 顶部面板 */
-
         .header { padding: 10px; border-bottom: 1px solid #333; text-align: center; }
-
-        .title { font-size: 20px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); margin-bottom: 10px; }
-
+        .title { font-size: 20px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); margin-bottom: 5px; }
+        .version { font-size: 12px; color: #ff4444; margin-bottom: 10px; }
         
-
         .prob-box { display: flex; justify-content: space-around; background: #111; padding: 10px; border-radius: 8px; border: 1px solid #333; }
-
         .prob-item { text-align: center; }
-
         .prob-label { font-size: 12px; color: #888; margin-bottom: 5px; }
-
         .prob-val { font-size: 18px; font-weight: bold; }
-
         .banker { color: #ff4444; }
-
         .player { color: #4444ff; }
-
         .tie { color: #44ff44; }
 
-
-
-        /* 路单区域 */
-
         .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
-
-        .road-title { font-size: 14px; margin-bottom: 8px; color: #888; }
-
-        .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; min-height: 120px; }
-
-        .cell { aspect-ratio: 1; border: 1px solid #333; border-radius: 4px; }
-
-
-
-        /* 底部操作区 */
+        .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
+        .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; }
+        
+        .cell { aspect-ratio: 1; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; }
+        .cell.B { color: #ff4444; border-color: #ff4444; }
+        .cell.P { color: #4444ff; border-color: #4444ff; }
+        .cell.T { color: #44ff44; border-color: #44ff44; }
 
         .footer { padding: 15px; border-top: 1px solid #333; background: #111; display: flex; flex-direction: column; gap: 10px; }
-
         .action-row { display: flex; justify-content: space-between; gap: 10px; }
-
         .btn { flex: 1; padding: 15px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
-
-        .btn:active { opacity: 0.7; }
-
         .btn-banker { background-color: #cc0000; }
-
         .btn-player { background-color: #0000cc; }
-
         .btn-tie { background-color: #008800; }
-
         
-
         .tools-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; }
-
         .btn-tool { flex: 1; padding: 10px 0; border: 1px solid #555; border-radius: 6px; background: transparent; color: #aaa; font-size: 14px; }
-
     </style>
-
 </head>
-
 <body>
-
     <div class="header">
-
         <div class="title">红蓝包赢 V3</div>
-
+        <div class="version">功能版 V3.1 (此条红色代表代码已生效)</div>
         <div class="prob-box">
-
             <div class="prob-item">
-
                 <div class="prob-label">庄胜概率</div>
-
-                <div class="prob-val banker" id="prob-banker">45.86%</div>
-
+                <div class="prob-val banker">45.86%</div>
             </div>
-
             <div class="prob-item">
-
                 <div class="prob-label">闲胜概率</div>
-
-                <div class="prob-val player" id="prob-player">44.62%</div>
-
+                <div class="prob-val player">44.62%</div>
             </div>
-
             <div class="prob-item">
-
                 <div class="prob-label">和局概率</div>
-
-                <div class="prob-val tie" id="prob-tie">9.52%</div>
-
+                <div class="prob-val tie">9.52%</div>
             </div>
-
         </div>
-
     </div>
-
-
 
     <div class="road-container">
-
-        <div class="road-title">珠盘路 (8副牌)</div>
-
-        <div class="road-grid" id="bead-plate">
-
-            <!-- 网格格子 -->
-
-            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
-
-            <div class="cell"></div><div class="cell"></div><div class="cell"></div>
-
+        <div class="road-title">
+            <span>珠盘路 (8副牌)</span>
+            <span id="stats-text">总局数: 0</span>
         </div>
-
+        <div class="road-grid" id="bead-plate">
+        </div>
     </div>
-
-
 
     <div class="footer">
-
         <div class="action-row">
-
             <button class="btn btn-banker" onclick="recordResult('B')">庄</button>
-
             <button class="btn btn-player" onclick="recordResult('P')">闲</button>
-
             <button class="btn btn-tie" onclick="recordResult('T')">和</button>
-
         </div>
-
         <div class="tools-row">
-
             <button class="btn-tool" onclick="undo()">撤销</button>
-
             <button class="btn-tool" onclick="resetGame()">重置</button>
-
         </div>
-
     </div>
 
-
-
     <script>
+        let history = [];
 
-        function recordResult(type) { alert('记录: ' + type); }
+        window.onload = function() { 
+            initGrid(); 
+            updateUI(); 
+        };
 
-        function undo() { alert('撤销'); }
+        function initGrid() {
+            const grid = document.getElementById('bead-plate');
+            grid.innerHTML = '';
+            for (let i = 0; i < 36; i++) {
+                let cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.id = 'cell-' + i;
+                grid.appendChild(cell);
+            }
+        }
 
-        function resetGame() { alert('重置'); }
+        function recordResult(type) {
+            history.push(type);
+            updateUI();
+        }
 
-    </script>
+        function undo() {
+            if (history.length > 0) { history.pop(); updateUI(); }
+        }
 
-</body>
+        function resetGame() {
+            if (confirm("确定要清空所有记录吗？")) { history = []; updateUI(); }
+        }
 
-</html>
+        function updateUI() {
+            document.getElementById('stats-text'
