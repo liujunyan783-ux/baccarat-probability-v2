@@ -1,109 +1,178 @@
-name: Build Baccarat APK
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>红蓝包赢 V3</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #0a0a0a; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        /* 顶部面板 */
+        .header { padding: 10px; border-bottom: 1px solid #333; text-align: center; }
+        .title { font-size: 20px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); margin-bottom: 10px; }
+        
+        .prob-box { display: flex; justify-content: space-around; background: #111; padding: 10px; border-radius: 8px; border: 1px solid #333; }
+        .prob-item { text-align: center; }
+        .prob-label { font-size: 12px; color: #888; margin-bottom: 5px; }
+        .prob-val { font-size: 18px; font-weight: bold; }
+        .banker { color: #ff4444; }
+        .player { color: #4444ff; }
+        .tie { color: #44ff44; }
 
-on:
-  push:
-  workflow_dispatch:
+        /* 路单区域 */
+        .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
+        .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
+        .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; min-height: 120px; }
+        
+        /* 动态生成的格子样式 */
+        .cell { aspect-ratio: 1; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; }
+        .cell.B { color: #ff4444; } /* 庄红色 */
+        .cell.P { color: #4444ff; } /* 闲蓝色 */
+        .cell.T { color: #44ff44; } /* 和绿色 */
 
-permissions:
-  contents: read
+        /* 底部操作区 */
+        .footer { padding: 15px; border-top: 1px solid #333; background: #111; display: flex; flex-direction: column; gap: 10px; }
+        .action-row { display: flex; justify-content: space-between; gap: 10px; }
+        .btn { flex: 1; padding: 15px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
+        .btn:active { opacity: 0.7; }
+        .btn-banker { background-color: #cc0000; }
+        .btn-player { background-color: #0000cc; }
+        .btn-tie { background-color: #008800; }
+        
+        .tools-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; }
+        .btn-tool { flex: 1; padding: 10px 0; border: 1px solid #555; border-radius: 6px; background: transparent; color: #aaa; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">红蓝包赢 V3</div>
+        <div class="prob-box">
+            <div class="prob-item">
+                <div class="prob-label">庄胜概率</div>
+                <div class="prob-val banker" id="prob-banker">45.86%</div>
+            </div>
+            <div class="prob-item">
+                <div class="prob-label">闲胜概率</div>
+                <div class="prob-val player" id="prob-player">44.62%</div>
+            </div>
+            <div class="prob-item">
+                <div class="prob-label">和局概率</div>
+                <div class="prob-val tie" id="prob-tie">9.52%</div>
+            </div>
+        </div>
+    </div>
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+    <div class="road-container">
+        <div class="road-title">
+            <span>珠盘路 (8副牌)</span>
+            <span id="stats-text">总局数: 0</span>
+        </div>
+        <div class="road-grid" id="bead-plate">
+            <!-- 网格格子由JS动态生成 -->
+        </div>
+    </div>
 
-      - name: Extract project ZIP
-        run: |
-          unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
+    <div class="footer">
+        <div class="action-row">
+            <button class="btn btn-banker" onclick="recordResult('B')">庄</button>
+            <button class="btn btn-player" onclick="recordResult('P')">闲</button>
+            <button class="btn btn-tie" onclick="recordResult('T')">和</button>
+        </div>
+        <div class="tools-row">
+            <button class="btn-tool" onclick="undo()">撤销</button>
+            <button class="btn-tool" onclick="resetGame()">重置</button>
+        </div>
+    </div>
 
-      - name: Inject WebView and H5 Code
-        run: |
-          echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
-          find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
-          find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
-          
-          # 图标处理
-          mkdir -p app/src/main/res/drawable
-          cp icon.png app/src/main/res/drawable/ic_launcher.png
-          
-          # 修改 AndroidManifest.xml
-          MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
-          if [ -n "$MANIFEST" ]; then
-            python3 -c "
-          import xml.etree.ElementTree as ET
-          file_path = '$MANIFEST'
-          try:
-              tree = ET.parse(file_path)
-              root = tree.getroot()
-              app = root.find('application')
-              if app is not None:
-                  app.set('{http://schemas.android.com/apk/res/android}label', '红蓝包赢')
-                  app.set('{http://schemas.android.com/apk/res/android}icon', '@drawable/ic_launcher')
-                  app.set('{http://schemas.android.com/apk/res/android}usesCleartextTraffic', 'true')
-              
-              for act in root.findall('.//activity'):
-                  act_name = act.get('{http://schemas.android.com/apk/res/android}name')
-                  if act_name and 'MainActivity' in act_name:
-                      act.set('{http://schemas.android.com/apk/res/android}exported', 'true')
-                      for f in act.findall('intent-filter'):
-                          act.remove(f)
-                      intent = ET.SubElement(act, 'intent-filter')
-                      action = ET.SubElement(intent, 'action')
-                      action.set('{http://schemas.android.com/apk/res/android}name', 'android.intent.action.MAIN')
-                      category = ET.SubElement(intent, 'category')
-                      category.set('{http://schemas.android.com/apk/res/android}name', 'android.intent.category.LAUNCHER')
-              tree.write(file_path, encoding='utf-8', xml_declaration=True)
-          except Exception as e:
-              print('Error modifying manifest:', e)
-            "
-          fi
+    <script>
+        // 存储历史记录
+        let history = [];
 
-          # 覆盖 MainActivity.kt 为 WebView
-          mkdir -p app/src/main/java/com/example/baccarat
-          cat << 'EOF' > app/src/main/java/com/example/baccarat/MainActivity.kt
-          package com.example.baccarat
-          
-          import android.app.Activity
-          import android.os.Bundle
-          import android.webkit.WebView
-          import android.webkit.WebViewClient
-          
-          class MainActivity : Activity() {
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  val webView = WebView(this)
-                  webView.settings.javaScriptEnabled = true
-                  webView.settings.domStorageEnabled = true
-                  webView.webViewClient = WebViewClient()
-                  webView.loadUrl("file:///android_asset/index.html")
-                  setContentView(webView)
-              }
-          }
-          EOF
-          
-          # 关键一步：把你上传的 index.html 复制进 APP 内部
-          mkdir -p app/src/main/assets
-          cp index.html app/src/main/assets/index.html
+        // 初始化网格
+        function initGrid() {
+            const grid = document.getElementById('bead-plate');
+            grid.innerHTML = '';
+            // 初始生成 36 个空格子 (6列 x 6行)
+            for (let i = 0; i < 36; i++) {
+                let cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.id = 'cell-' + i;
+                grid.appendChild(cell);
+            }
+        }
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        // 记录结果
+        function recordResult(type) {
+            history.push(type);
+            updateUI();
+        }
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+        // 撤销
+        function undo() {
+            if (history.length > 0) {
+                history.pop();
+                updateUI();
+            } else {
+                alert("没有可撤销的记录");
+            }
+        }
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+        // 重置
+        function resetGame() {
+            if (confirm("确定要清空所有记录吗？")) {
+                history = [];
+                updateUI();
+            }
+        }
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: HongLanBaoYing-V3-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+        // 更新界面
+        function updateUI() {
+            // 1. 更新总局数
+            document.getElementById('stats-text').innerText = "总局数: " + history.length;
+
+            // 2. 更新网格显示
+            const grid = document.getElementById('bead-plate');
+            // 如果格子不够，动态增加
+            if (history.length > grid.children.length) {
+                let neededCells = Math.ceil(history.length / 6) * 6;
+                for (let i = grid.children.length; i < neededCells; i++) {
+                    let cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = 'cell-' + i;
+                    grid.appendChild(cell);
+                }
+            }
+
+            // 清空所有格子内容
+            for (let i = 0; i < grid.children.length; i++) {
+                let cell = grid.children[i];
+                cell.innerText = '';
+                cell.className = 'cell';
+            }
+
+            // 填入历史记录
+            history.forEach((type, index) => {
+                let cell = grid.children[index];
+                if (cell) {
+                    cell.innerText = type === 'B' ? '庄' : (type === 'P' ? '闲' : '和');
+                    cell.classList.add(type);
+                }
+            });
+            
+            // 滚动到底部
+            const roadContainer = document.querySelector('.road-container');
+            roadContainer.scrollTop = roadContainer.scrollHeight;
+
+            // 3. 计算简单的连庄连闲统计，并更新概率（这里暂时保留理论概率，下一步接入真实算牌逻辑）
+            // TODO: 后续接入真实的牌靴概率计算逻辑
+        }
+
+        // 页面加载完成时初始化
+        window.onload = function() {
+            initGrid();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
