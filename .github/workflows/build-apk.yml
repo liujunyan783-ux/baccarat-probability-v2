@@ -18,15 +18,17 @@ jobs:
         run: |
           unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
 
-      - name: Fix Icon, Name and Launcher
+      - name: Inject WebView and H5 Code
         run: |
           echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
           find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
           find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
           
+          # 图标处理
           mkdir -p app/src/main/res/drawable
           cp icon.png app/src/main/res/drawable/ic_launcher.png
           
+          # 修改 AndroidManifest.xml
           MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
           if [ -n "$MANIFEST" ]; then
             python3 -c "
@@ -39,6 +41,7 @@ jobs:
               if app is not None:
                   app.set('{http://schemas.android.com/apk/res/android}label', '红蓝包赢')
                   app.set('{http://schemas.android.com/apk/res/android}icon', '@drawable/ic_launcher')
+                  app.set('{http://schemas.android.com/apk/res/android}usesCleartextTraffic', 'true')
               
               for act in root.findall('.//activity'):
                   act_name = act.get('{http://schemas.android.com/apk/res/android}name')
@@ -57,6 +60,71 @@ jobs:
             "
           fi
 
+          # 覆盖 MainActivity.kt 为 WebView
+          mkdir -p app/src/main/java/com/example/baccarat
+          cat << 'EOF' > app/src/main/java/com/example/baccarat/MainActivity.kt
+          package com.example.baccarat
+          
+          import android.os.Bundle
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.appcompat.app.AppCompatActivity
+          
+          class MainActivity : AppCompatActivity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  val webView = WebView(this)
+                  webView.settings.javaScriptEnabled = true
+                  webView.settings.domStorageEnabled = true
+                  webView.webViewClient = WebViewClient()
+                  webView.loadUrl("file:///android_asset/index.html")
+                  setContentView(webView)
+              }
+          }
+          EOF
+          
+          # 注入 H5 初始黑金页面
+          mkdir -p app/src/main/assets
+          cat << 'EOF' > app/src/main/assets/index.html
+          <!DOCTYPE html>
+          <html lang="zh-CN">
+          <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+              <title>红蓝包赢 V3</title>
+              <style>
+                  body {
+                      margin: 0;
+                      padding: 0;
+                      background-color: #0a0a0a;
+                      color: #d4af37;
+                      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      justify-content: center;
+                      height: 100vh;
+                  }
+                  .logo {
+                      font-size: 32px;
+                      font-weight: bold;
+                      letter-spacing: 2px;
+                      text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+                      margin-bottom: 20px;
+                  }
+                  .status {
+                      font-size: 14px;
+                      color: #888;
+                  }
+              </style>
+          </head>
+          <body>
+              <div class="logo">红蓝包赢 V3</div>
+              <div class="status">黑金内核加载成功</div>
+          </body>
+          </html>
+          EOF
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -74,6 +142,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: HongLanBaoYing-debug-apk
+          name: HongLanBaoYing-V3-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
