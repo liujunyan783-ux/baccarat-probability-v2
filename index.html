@@ -8,59 +8,85 @@
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background-color: #0a0a0a; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
-        .header { padding: 10px; border-bottom: 1px solid #333; text-align: center; }
-        .title { font-size: 20px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); margin-bottom: 5px; }
-        .version { font-size: 12px; color: #ff4444; margin-bottom: 10px; }
+        .header { padding: 8px 10px; border-bottom: 1px solid #333; text-align: center; }
+        .title { font-size: 18px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); margin-bottom: 5px; }
+        .version { font-size: 12px; color: #ff4444; margin-bottom: 5px; }
         
-        .prob-box { display: flex; justify-content: space-around; background: #111; padding: 10px; border-radius: 8px; border: 1px solid #333; }
+        .prob-box { display: flex; justify-content: space-around; background: #111; padding: 8px; border-radius: 8px; border: 1px solid #333; }
         .prob-item { text-align: center; }
-        .prob-label { font-size: 12px; color: #888; margin-bottom: 5px; }
-        .prob-val { font-size: 18px; font-weight: bold; }
+        .prob-label { font-size: 12px; color: #888; margin-bottom: 3px; }
+        .prob-val { font-size: 16px; font-weight: bold; }
         .banker { color: #ff4444; }
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
+
+        /* 算牌区 */
+        .card-area { padding: 8px 10px; border-bottom: 1px solid #333; background: #111; }
+        .card-title { font-size: 12px; color: #888; display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .card-buttons { display: flex; gap: 4px; flex-wrap: wrap; justify-content: space-between; }
+        .btn-card { flex: 1; min-width: 28px; padding: 6px 0; background: #222; border: 1px solid #444; border-radius: 4px; color: #d4af37; font-size: 12px; font-weight: bold; }
+        .btn-card:active { background: #333; }
+        .btn-card-undo { background: #331111; color: #ff6666; border-color: #552222; }
 
         .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
         .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
         
         .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; }
-        
-        .cell { height: 45px; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; }
+        .cell { height: 40px; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 16px; }
         .cell.B { color: #ff4444; border-color: #ff4444; background: rgba(255, 68, 68, 0.1); }
         .cell.P { color: #4444ff; border-color: #4444ff; background: rgba(68, 68, 255, 0.1); }
         .cell.T { color: #44ff44; border-color: #44ff44; background: rgba(68, 255, 68, 0.1); }
 
-        .footer { padding: 15px; border-top: 1px solid #333; background: #111; display: flex; flex-direction: column; gap: 10px; }
-        .action-row { display: flex; justify-content: space-between; gap: 10px; }
-        .btn { flex: 1; padding: 15px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
+        .footer { padding: 10px 15px; border-top: 1px solid #333; background: #111; display: flex; flex-direction: column; gap: 8px; }
+        .action-row { display: flex; justify-content: space-between; gap: 8px; }
+        .btn { flex: 1; padding: 12px 0; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
         .btn-banker { background-color: #cc0000; }
         .btn-player { background-color: #0000cc; }
         .btn-tie { background-color: #008800; }
         
-        .tools-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; }
-        .btn-tool { flex: 1; padding: 10px 0; border: 1px solid #555; border-radius: 6px; background: transparent; color: #aaa; font-size: 14px; transition: all 0.3s; }
-        
-        /* 新增：确认状态的样式 */
+        .tools-row { display: flex; justify-content: space-between; gap: 8px; }
+        .btn-tool { flex: 1; padding: 8px 0; border: 1px solid #555; border-radius: 4px; background: transparent; color: #aaa; font-size: 14px; transition: all 0.3s; }
         .btn-tool.confirm-reset { border-color: #ff4444; color: #ff4444; font-weight: bold; }
     </style>
 </head>
 <body>
     <div class="header">
         <div class="title">红蓝包赢 V3</div>
-        <div class="version">功能版 V3.3 (重置按钮修复)</div>
+        <div class="version">算牌版 V3.4</div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜概率</div>
-                <div class="prob-val banker">45.86%</div>
+                <div class="prob-val banker" id="prob-b">45.86%</div>
             </div>
             <div class="prob-item">
                 <div class="prob-label">闲胜概率</div>
-                <div class="prob-val player">44.62%</div>
+                <div class="prob-val player" id="prob-p">44.62%</div>
             </div>
             <div class="prob-item">
                 <div class="prob-label">和局概率</div>
-                <div class="prob-val tie">9.52%</div>
+                <div class="prob-val tie" id="prob-t">9.52%</div>
             </div>
+        </div>
+    </div>
+
+    <!-- 新增：算牌录入面板 -->
+    <div class="card-area">
+        <div class="card-title">
+            <span>录入发出的牌 (点错可撤销)</span>
+            <span id="remain-cards">剩余: 416 张</span>
+        </div>
+        <div class="card-buttons">
+            <button class="btn-card" onclick="inputCard(1)">A</button>
+            <button class="btn-card" onclick="inputCard(2)">2</button>
+            <button class="btn-card" onclick="inputCard(3)">3</button>
+            <button class="btn-card" onclick="inputCard(4)">4</button>
+            <button class="btn-card" onclick="inputCard(5)">5</button>
+            <button class="btn-card" onclick="inputCard(6)">6</button>
+            <button class="btn-card" onclick="inputCard(7)">7</button>
+            <button class="btn-card" onclick="inputCard(8)">8</button>
+            <button class="btn-card" onclick="inputCard(9)">9</button>
+            <button class="btn-card" onclick="inputCard(0)">10/J/Q/K</button>
+            <button class="btn-card btn-card-undo" onclick="undoCard()">退牌</button>
         </div>
     </div>
 
@@ -80,8 +106,8 @@
             <button class="btn btn-tie" onclick="recordResult('T')">和</button>
         </div>
         <div class="tools-row">
-            <button class="btn-tool" onclick="undo()">撤销</button>
-            <button class="btn-tool" id="reset-btn" onclick="resetGame()">重置</button>
+            <button class="btn-tool" onclick="undo()">撤销上局</button>
+            <button class="btn-tool" id="reset-btn" onclick="resetGame()">重置牌靴</button>
         </div>
     </div>
 
@@ -89,6 +115,12 @@
         let history = [];
         let resetConfirmState = false;
         let resetTimer = null;
+        
+        // 算牌相关
+        let totalCards = 416;
+        let cardHistory = []; // 记录打出的每张牌的点数
+        // 记录每个点数剩余的牌数 (0代表10, J, Q, K)
+        let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
         window.onload = function() { 
             initGrid(); 
@@ -106,39 +138,68 @@
             }
         }
 
+        // 记录庄闲和结果
         function recordResult(type) {
             history.push(type);
             updateUI();
         }
 
+        // 撤销局
         function undo() {
             if (history.length > 0) { history.pop(); updateUI(); }
         }
 
-        // 修复后的重置逻辑：二次点击确认
+        // 录入牌
+        function inputCard(val) {
+            if (totalCards <= 0) {
+                alert("牌靴已空，请重置！");
+                return;
+            }
+            totalCards--;
+            deckCount[val]--;
+            cardHistory.push(val);
+            document.getElementById('remain-cards').innerText = "剩余: " + totalCards + " 张";
+            
+            // 后续这里会加入概率计算
+            // calculateProbability();
+        }
+
+        // 撤销录入的牌
+        function undoCard() {
+            if (cardHistory.length > 0) {
+                let val = cardHistory.pop();
+                totalCards++;
+                deckCount[val]++;
+                document.getElementById('remain-cards').innerText = "剩余: " + totalCards + " 张";
+            }
+        }
+
+        // 修复后的重置逻辑
         function resetGame() {
             const resetBtn = document.getElementById('reset-btn');
             
             if (!resetConfirmState) {
-                // 第一次点击
                 resetConfirmState = true;
                 resetBtn.innerText = "确认清空?";
                 resetBtn.classList.add('confirm-reset');
-                
-                // 3秒后自动恢复
                 resetTimer = setTimeout(() => {
                     resetConfirmState = false;
-                    resetBtn.innerText = "重置";
+                    resetBtn.innerText = "重置牌靴";
                     resetBtn.classList.remove('confirm-reset');
                 }, 3000);
             } else {
-                // 第二次点击，执行清空
                 clearTimeout(resetTimer);
                 resetConfirmState = false;
-                resetBtn.innerText = "重置";
+                resetBtn.innerText = "重置牌靴";
                 resetBtn.classList.remove('confirm-reset');
                 
+                // 清空所有数据
                 history = [];
+                cardHistory = [];
+                totalCards = 416;
+                deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
+                document.getElementById('remain-cards').innerText = "剩余: 416 张";
+                
                 updateUI();
             }
         }
