@@ -23,10 +23,8 @@
         .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
         .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
         
-        /* 修复了网格布局，确保兼容所有安卓手机 */
         .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; }
         
-        /* 将原本的自动正方形改成了固定高度，保证能显示出来 */
         .cell { height: 45px; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; }
         .cell.B { color: #ff4444; border-color: #ff4444; background: rgba(255, 68, 68, 0.1); }
         .cell.P { color: #4444ff; border-color: #4444ff; background: rgba(68, 68, 255, 0.1); }
@@ -40,13 +38,16 @@
         .btn-tie { background-color: #008800; }
         
         .tools-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; }
-        .btn-tool { flex: 1; padding: 10px 0; border: 1px solid #555; border-radius: 6px; background: transparent; color: #aaa; font-size: 14px; }
+        .btn-tool { flex: 1; padding: 10px 0; border: 1px solid #555; border-radius: 6px; background: transparent; color: #aaa; font-size: 14px; transition: all 0.3s; }
+        
+        /* 新增：确认状态的样式 */
+        .btn-tool.confirm-reset { border-color: #ff4444; color: #ff4444; font-weight: bold; }
     </style>
 </head>
 <body>
     <div class="header">
         <div class="title">红蓝包赢 V3</div>
-        <div class="version">功能版 V3.2 (此条红色代表代码已生效)</div>
+        <div class="version">功能版 V3.3 (重置按钮修复)</div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜概率</div>
@@ -80,12 +81,14 @@
         </div>
         <div class="tools-row">
             <button class="btn-tool" onclick="undo()">撤销</button>
-            <button class="btn-tool" onclick="resetGame()">重置</button>
+            <button class="btn-tool" id="reset-btn" onclick="resetGame()">重置</button>
         </div>
     </div>
 
     <script>
         let history = [];
+        let resetConfirmState = false;
+        let resetTimer = null;
 
         window.onload = function() { 
             initGrid(); 
@@ -112,8 +115,32 @@
             if (history.length > 0) { history.pop(); updateUI(); }
         }
 
+        // 修复后的重置逻辑：二次点击确认
         function resetGame() {
-            if (confirm("确定要清空所有记录吗？")) { history = []; updateUI(); }
+            const resetBtn = document.getElementById('reset-btn');
+            
+            if (!resetConfirmState) {
+                // 第一次点击
+                resetConfirmState = true;
+                resetBtn.innerText = "确认清空?";
+                resetBtn.classList.add('confirm-reset');
+                
+                // 3秒后自动恢复
+                resetTimer = setTimeout(() => {
+                    resetConfirmState = false;
+                    resetBtn.innerText = "重置";
+                    resetBtn.classList.remove('confirm-reset');
+                }, 3000);
+            } else {
+                // 第二次点击，执行清空
+                clearTimeout(resetTimer);
+                resetConfirmState = false;
+                resetBtn.innerText = "重置";
+                resetBtn.classList.remove('confirm-reset');
+                
+                history = [];
+                updateUI();
+            }
         }
 
         function updateUI() {
