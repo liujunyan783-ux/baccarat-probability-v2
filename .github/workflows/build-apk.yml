@@ -24,8 +24,8 @@ jobs:
           find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
           find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
           
-          # 自动替换所有尺寸的图标
-          find ./app/src/main/res -name "ic_launcher*" -exec cp icon.png {} \;
+          # 全局搜索图标并替换，如果找不到也不会报错中断
+          find . -name "ic_launcher*" -exec cp icon.png {} \; || true
           
           # 修改 APP 名称为 红蓝包赢，并设置启动配置
           MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
