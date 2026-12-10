@@ -24,11 +24,9 @@ jobs:
           find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
           find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
           
-          # 图标处理
           mkdir -p app/src/main/res/drawable
           cp icon.png app/src/main/res/drawable/ic_launcher.png
           
-          # 修改 AndroidManifest.xml
           MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
           if [ -n "$MANIFEST" ]; then
             python3 -c "
@@ -60,17 +58,16 @@ jobs:
             "
           fi
 
-          # 覆盖 MainActivity.kt 为 WebView
           mkdir -p app/src/main/java/com/example/baccarat
           cat << 'EOF' > app/src/main/java/com/example/baccarat/MainActivity.kt
           package com.example.baccarat
           
+          import android.app.Activity
           import android.os.Bundle
           import android.webkit.WebView
           import android.webkit.WebViewClient
-          import androidx.appcompat.app.AppCompatActivity
           
-          class MainActivity : AppCompatActivity() {
+          class MainActivity : Activity() {
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   val webView = WebView(this)
@@ -83,7 +80,6 @@ jobs:
           }
           EOF
           
-          # 注入 H5 初始黑金页面
           mkdir -p app/src/main/assets
           cat << 'EOF' > app/src/main/assets/index.html
           <!DOCTYPE html>
