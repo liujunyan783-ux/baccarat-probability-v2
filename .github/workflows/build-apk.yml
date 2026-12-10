@@ -1,14 +1,11 @@
-name: Build Baccarat APK
+name: Check Project Structure
 
 on:
-  push:
   workflow_dispatch:
-
-permissions:
-  contents: read
+  push:
 
 jobs:
-  build:
+  explore:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -18,52 +15,7 @@ jobs:
         run: |
           unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
 
-      - name: Fix Icon, Name and JVM Target
+      - name: Find Main Files
         run: |
-          echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
-          find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
-          find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
-          
-          MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
-          if [ -n "$MANIFEST" ]; then
-            python3 -c "
-          import xml.etree.ElementTree as ET
-          file_path = '$MANIFEST'
-          try:
-              tree = ET.parse(file_path)
-              root = tree.getroot()
-              app = root.find('application')
-              if app is not None:
-                  app.set('{http://schemas.android.com/apk/res/android}label', '百家乐助手')
-              for act in root.findall('.//activity'):
-                  intent = act.find('intent-filter')
-                  if intent is None:
-                      intent = ET.SubElement(act, 'intent-filter')
-                  ET.SubElement(intent, 'action', {'{http://schemas.android.com/apk/res/android}name': 'android.intent.action.MAIN'})
-                  ET.SubElement(intent, 'category', {'{http://schemas.android.com/apk/res/android}name': 'android.intent.category.LAUNCHER'})
-              tree.write(file_path, encoding='utf-8', xml_declaration=True)
-          except Exception as e:
-              print('Error modifying manifest:', e)
-            "
-          fi
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Build debug APK
-        run: gradle assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: BaccaratProbabilityV2-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          echo "===== 正在查找主要的源文件 ====="
+          find . -type f | grep -E "MainActivity|AndroidManifest.xml|activity_main.xml" | grep -v "/build/"
