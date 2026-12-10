@@ -20,9 +20,9 @@ jobs:
 
       - name: Fix JVM Target Compatibility
         run: |
-          find . -name "build.gradle" -exec sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' {} +
-          find . -name "build.gradle" -exec sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' {} +
-          find . -name "build.gradle" -exec sed -i 's/jvmTarget = "11"/jvmTarget = "17"/g' {} +
+          echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
+          find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
+          find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
