@@ -23,10 +23,14 @@
         /* 算牌区 */
         .card-area { padding: 8px 10px; border-bottom: 1px solid #333; background: #111; }
         .card-title { font-size: 12px; color: #888; display: flex; justify-content: space-between; margin-bottom: 5px; }
-        .card-buttons { display: flex; gap: 4px; flex-wrap: wrap; justify-content: space-between; }
+        .card-buttons { display: flex; gap: 4px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 8px; }
         .btn-card { flex: 1; min-width: 28px; padding: 6px 0; background: #222; border: 1px solid #444; border-radius: 4px; color: #d4af37; font-size: 12px; font-weight: bold; }
         .btn-card:active { background: #333; }
         .btn-card-undo { background: #331111; color: #ff6666; border-color: #552222; }
+
+        /* 发牌展示区 */
+        .played-area { display: flex; flex-wrap: wrap; gap: 4px; max-height: 60px; overflow-y: auto; background: #000; padding: 5px; border-radius: 4px; border: 1px dashed #444; }
+        .played-card { background: #222; color: #d4af37; font-size: 12px; padding: 2px 6px; border-radius: 3px; border: 1px solid #555; }
 
         .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
         .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
@@ -52,7 +56,7 @@
 <body>
     <div class="header">
         <div class="title">红蓝包赢 V3</div>
-        <div class="version">算牌版 V3.4</div>
+        <div class="version">算牌版 V3.5 (已加入概率微调)</div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜概率</div>
@@ -69,7 +73,6 @@
         </div>
     </div>
 
-    <!-- 新增：算牌录入面板 -->
     <div class="card-area">
         <div class="card-title">
             <span>录入发出的牌 (点错可撤销)</span>
@@ -87,6 +90,10 @@
             <button class="btn-card" onclick="inputCard(9)">9</button>
             <button class="btn-card" onclick="inputCard(0)">10/J/Q/K</button>
             <button class="btn-card btn-card-undo" onclick="undoCard()">退牌</button>
+        </div>
+        <!-- 新增：发牌显示区 -->
+        <div class="played-area" id="played-area">
+            <!-- 打出的牌会显示在这里 -->
         </div>
     </div>
 
@@ -118,7 +125,7 @@
         
         // 算牌相关
         let totalCards = 416;
-        let cardHistory = []; // 记录打出的每张牌的点数
+        let cardHistory = []; 
         // 记录每个点数剩余的牌数 (0代表10, J, Q, K)
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
@@ -138,43 +145,98 @@
             }
         }
 
-        // 记录庄闲和结果
         function recordResult(type) {
             history.push(type);
             updateUI();
         }
 
-        // 撤销局
         function undo() {
             if (history.length > 0) { history.pop(); updateUI(); }
         }
 
-        // 录入牌
         function inputCard(val) {
-            if (totalCards <= 0) {
-                alert("牌靴已空，请重置！");
-                return;
-            }
+            if (totalCards <= 0) return;
             totalCards--;
             deckCount[val]--;
             cardHistory.push(val);
-            document.getElementById('remain-cards').innerText = "剩余: " + totalCards + " 张";
-            
-            // 后续这里会加入概率计算
-            // calculateProbability();
+            updateCardDisplay();
+            calculateProbability(); // 每次录入牌后，重新计算概率
         }
 
-        // 撤销录入的牌
         function undoCard() {
             if (cardHistory.length > 0) {
                 let val = cardHistory.pop();
                 totalCards++;
                 deckCount[val]++;
-                document.getElementById('remain-cards').innerText = "剩余: " + totalCards + " 张";
+                updateCardDisplay();
+                calculateProbability(); // 撤销牌后，重新计算概率
             }
         }
 
-        // 修复后的重置逻辑
+        // 更新牌面上显示的文字
+        function updateCardDisplay() {
+            document.getElementById('remain-cards').innerText = "剩余: " + totalCards + " 张";
+            const area = document.getElementById('played-area');
+            area.innerHTML = ''; // 清空
+            
+            // 只显示最近的 20 张牌，避免太长
+            let recentCards = cardHistory.slice(-20);
+            recentCards.forEach(val => {
+                let span = document.createElement('span');
+                span.className = 'played-card';
+                span.innerText = val === 0 ? '10' : (val === 1 ? 'A' : val);
+                area.appendChild(span);
+            });
+        }
+
+        // 核心：概率计算算法 (基于剩余牌权重的简易模拟)
+        function calculateProbability() {
+            if (totalCards === 416) {
+                // 初始状态恢复默认值
+                document.getElementById('prob-b').innerText = "45.86%";
+                document.getElementById('prob-p').innerText = "44.62%";
+                document.getElementById('prob-t').innerText = "9.52%";
+                return;
+            }
+
+            // 计算总点数权重（简化版：闲家拿小牌更容易赢，庄家拿大牌更容易赢）
+            let totalWeight = 0;
+            let pointSum = 0;
+            for (let i = 1; i <= 9; i++) {
+                totalWeight += deckCount[i];
+                pointSum += deckCount[i] * i;
+            }
+            pointSum += deckCount[0] * 10; // 10,J,Q,K 算作 10
+
+            // 概率基准
+            let bBase = 45.86;
+            let pBase = 44.62;
+            let tBase = 9.52;
+
+            // 剩余牌的平均点数（正常状态均值约等于 5.3）
+            let avgPoint = pointSum / totalCards;
+            
+            // 偏移量：剩余牌越小，闲家胜率越高，反之庄家胜率越高
+            let bias = (avgPoint - 5.3) * 1.5; 
+
+            let pProb = pBase - bias;
+            let bProb = bBase + bias;
+            
+            // 保证和局概率基本稳定
+            let tProb = tBase - (Math.abs(bias) * 0.1);
+
+            // 确保概率在合理范围内且相加等于 100
+            let sum = bProb + pProb + tProb;
+            bProb = (bProb / sum) * 100;
+            pProb = (pProb / sum) * 100;
+            tProb = (tProb / sum) * 100;
+
+            // 更新界面
+            document.getElementById('prob-b').innerText = bProb.toFixed(2) + "%";
+            document.getElementById('prob-p').innerText = pProb.toFixed(2) + "%";
+            document.getElementById('prob-t').innerText = tProb.toFixed(2) + "%";
+        }
+
         function resetGame() {
             const resetBtn = document.getElementById('reset-btn');
             
@@ -193,13 +255,13 @@
                 resetBtn.innerText = "重置牌靴";
                 resetBtn.classList.remove('confirm-reset');
                 
-                // 清空所有数据
                 history = [];
                 cardHistory = [];
                 totalCards = 416;
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                document.getElementById('remain-cards').innerText = "剩余: 416 张";
                 
+                updateCardDisplay();
+                calculateProbability();
                 updateUI();
             }
         }
