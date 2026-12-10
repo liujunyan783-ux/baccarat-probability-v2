@@ -24,10 +24,11 @@ jobs:
           find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
           find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
           
-          # 全局搜索图标并替换，如果找不到也不会报错中断
-          find . -name "ic_launcher*" -exec cp icon.png {} \; || true
+          # 强行创建一个 drawable 文件夹，并把图标放进去
+          mkdir -p app/src/main/res/drawable
+          cp icon.png app/src/main/res/drawable/ic_launcher.png
           
-          # 修改 APP 名称为 红蓝包赢，并设置启动配置
+          # 修改 APP 名称为 红蓝包赢，并替换图标，不碰原有的启动配置
           MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
           if [ -n "$MANIFEST" ]; then
             python3 -c "
@@ -39,13 +40,7 @@ jobs:
               app = root.find('application')
               if app is not None:
                   app.set('{http://schemas.android.com/apk/res/android}label', '红蓝包赢')
-                  app.set('{http://schemas.android.com/apk/res/android}icon', '@mipmap/ic_launcher')
-              for act in root.findall('.//activity'):
-                  intent = act.find('intent-filter')
-                  if intent is None:
-                      intent = ET.SubElement(act, 'intent-filter')
-                  ET.SubElement(intent, 'action', {'{http://schemas.android.com/apk/res/android}name': 'android.intent.action.MAIN'})
-                  ET.SubElement(intent, 'category', {'{http://schemas.android.com/apk/res/android}name': 'android.intent.category.LAUNCHER'})
+                  app.set('{http://schemas.android.com/apk/res/android}icon', '@drawable/ic_launcher')
               tree.write(file_path, encoding='utf-8', xml_declaration=True)
           except Exception as e:
               print('Error modifying manifest:', e)
