@@ -1,126 +1,95 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>红蓝包赢 V3</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background-color: #0a0a0a; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        .header { padding: 10px; border-bottom: 1px solid #333; text-align: center; }
-        .title { font-size: 20px; font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); margin-bottom: 10px; }
-        .prob-box { display: flex; justify-content: space-around; background: #111; padding: 10px; border-radius: 8px; border: 1px solid #333; }
-        .prob-item { text-align: center; }
-        .prob-label { font-size: 12px; color: #888; margin-bottom: 5px; }
-        .prob-val { font-size: 18px; font-weight: bold; }
-        .banker { color: #ff4444; }
-        .player { color: #4444ff; }
-        .tie { color: #44ff44; }
-        .road-container { flex: 1; padding: 10px; overflow-y: auto; background: #000; }
-        .road-title { font-size: 14px; margin-bottom: 8px; color: #888; display: flex; justify-content: space-between;}
-        .road-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: #1a1a1a; padding: 5px; border-radius: 5px; min-height: 120px; }
-        .cell { aspect-ratio: 1; border: 1px solid #333; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; }
-        .cell.B { color: #ff4444; }
-        .cell.P { color: #4444ff; }
-        .cell.T { color: #44ff44; }
-        .footer { padding: 15px; border-top: 1px solid #333; background: #111; display: flex; flex-direction: column; gap: 10px; }
-        .action-row { display: flex; justify-content: space-between; gap: 10px; }
-        .btn { flex: 1; padding: 15px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; cursor: pointer; }
-        .btn:active { opacity: 0.7; }
-        .btn-banker { background-color: #cc0000; }
-        .btn-player { background-color: #0000cc; }
-        .btn-tie { background-color: #008800; }
-        .tools-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; }
-        .btn-tool { flex: 1; padding: 10px 0; border: 1px solid #555; border-radius: 6px; background: transparent; color: #aaa; font-size: 14px; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <div class="title">红蓝包赢 V3</div>
-        <div class="prob-box">
-            <div class="prob-item">
-                <div class="prob-label">庄胜概率</div>
-                <div class="prob-val banker" id="prob-banker">45.86%</div>
-            </div>
-            <div class="prob-item">
-                <div class="prob-label">闲胜概率</div>
-                <div class="prob-val player" id="prob-player">44.62%</div>
-            </div>
-            <div class="prob-item">
-                <div class="prob-label">和局概率</div>
-                <div class="prob-val tie" id="prob-tie">9.52%</div>
-            </div>
-        </div>
-    </div>
+name: Build Baccarat APK
 
-    <div class="road-container">
-        <div class="road-title">
-            <span>珠盘路 (8副牌)</span>
-            <span id="stats-text">总局数: 0</span>
-        </div>
-        <div class="road-grid" id="bead-plate"></div>
-    </div>
+on:
+  push:
+  workflow_dispatch:
 
-    <div class="footer">
-        <div class="action-row">
-            <button class="btn btn-banker" onclick="recordResult('B')">庄</button>
-            <button class="btn btn-player" onclick="recordResult('P')">闲</button>
-            <button class="btn btn-tie" onclick="recordResult('T')">和</button>
-        </div>
-        <div class="tools-row">
-            <button class="btn-tool" onclick="undo()">撤销</button>
-            <button class="btn-tool" onclick="resetGame()">重置</button>
-        </div>
-    </div>
+permissions:
+  contents: read
 
-    <script>
-        let history = [];
-        function initGrid() {
-            const grid = document.getElementById('bead-plate');
-            grid.innerHTML = '';
-            for (let i = 0; i < 36; i++) {
-                let cell = document.createElement('div');
-                cell.className = 'cell';
-                grid.appendChild(cell);
-            }
-        }
-        function recordResult(type) {
-            history.push(type);
-            updateUI();
-        }
-        function undo() {
-            if (history.length > 0) { history.pop(); updateUI(); }
-        }
-        function resetGame() {
-            if (confirm("确定要清空所有记录吗？")) { history = []; updateUI(); }
-        }
-        function updateUI() {
-            document.getElementById('stats-text').innerText = "总局数: " + history.length;
-            const grid = document.getElementById('bead-plate');
-            if (history.length > grid.children.length) {
-                let neededCells = Math.ceil(history.length / 6) * 6;
-                for (let i = grid.children.length; i < neededCells; i++) {
-                    let cell = document.createElement('div');
-                    cell.className = 'cell';
-                    grid.appendChild(cell);
-                }
-            }
-            for (let i = 0; i < grid.children.length; i++) {
-                let cell = grid.children[i];
-                cell.innerText = '';
-                cell.className = 'cell';
-            }
-            history.forEach((type, index) => {
-                let cell = grid.children[index];
-                if (cell) {
-                    cell.innerText = type === 'B' ? '庄' : (type === 'P' ? '闲' : '和');
-                    cell.classList.add(type);
-                }
-            });
-            const roadContainer = document.querySelector('.road-container');
-            roadContainer.scrollTop = roadContainer.scrollHeight;
-        }
-        window.onload = function() { initGrid(); updateUI(); };
-    </script>
-</body>
-</html>
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
+
+      - name: Inject WebView and H5 Code
+        run: |
+          echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
+          find . -name "build.gradle" -exec sed -i 's/1\.8/17/g' {} +
+          find . -name "build.gradle.kts" -exec sed -i 's/1\.8/17/g' {} +
+          
+          mkdir -p app/src/main/res/drawable
+          cp icon.png app/src/main/res/drawable/ic_launcher.png
+          
+          MANIFEST=$(find . -name "AndroidManifest.xml" | grep -v build | head -n 1)
+          if [ -n "$MANIFEST" ]; then
+            python3 -c "
+          import xml.etree.ElementTree as ET
+          file_path = '$MANIFEST'
+          try:
+              tree = ET.parse(file_path)
+              root = tree.getroot()
+              app = root.find('application')
+              if app is not None:
+                  app.set('{http://schemas.android.com/apk/res/android}label', '红蓝包赢')
+                  app.set('{http://schemas.android.com/apk/res/android}icon', '@drawable/ic_launcher')
+              
+              for act in root.findall('.//activity'):
+                  act_name = act.get('{http://schemas.android.com/apk/res/android}name')
+                  if act_name and 'MainActivity' in act_name:
+                      act.set('{http://schemas.android.com/apk/res/android}exported', 'true')
+              tree.write(file_path, encoding='utf-8', xml_declaration=True)
+          except Exception as e:
+              print('Error', e)
+            "
+          fi
+
+          mkdir -p app/src/main/java/com/example/baccarat
+          cat << 'EOF' > app/src/main/java/com/example/baccarat/MainActivity.kt
+          package com.example.baccarat
+          import android.app.Activity
+          import android.os.Bundle
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          class MainActivity : Activity() {
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  val webView = WebView(this)
+                  webView.settings.javaScriptEnabled = true
+                  webView.settings.domStorageEnabled = true
+                  webView.webViewClient = WebViewClient()
+                  webView.loadUrl("file:///android_asset/index.html")
+                  setContentView(webView)
+              }
+          }
+          EOF
+          
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HongLanBaoYing-V3-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
