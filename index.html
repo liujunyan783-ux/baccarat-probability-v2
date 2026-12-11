@@ -8,31 +8,33 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body { background-color: #111; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
+        /* 顶部信息区 */
         .header { padding: 2px; border-bottom: 1px solid #333; text-align: center; background: #0a0a0a;}
-        .title { font-size: 12px; font-weight: bold; }
+        .title { font-size: 14px; font-weight: bold; }
         .version { font-size: 10px; color: #ff4444; }
         
         .prob-box { display: flex; justify-content: space-around; background: #1a1a1a; padding: 2px; border-radius: 2px; border: 1px solid #333; margin-top: 2px;}
         .prob-item { text-align: center; width: 30%; }
         .prob-label { font-size: 10px; color: #888; }
-        .prob-val { font-size: 12px; font-weight: bold; }
+        .prob-val { font-size: 14px; font-weight: bold; }
         .banker { color: #ff4444; }
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
         .prediction-box { 
-            margin: 2px; padding: 4px; text-align: center; border-radius: 4px; font-size: 12px; 
+            margin: 2px; padding: 6px; text-align: center; border-radius: 4px; font-size: 14px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
         }
-        .pred-b { color: #ff4444; font-weight: bold; font-size: 14px; }
-        .pred-p { color: #4444ff; font-weight: bold; font-size: 14px; }
-        .pred-reason { color: #888; font-size: 11px; }
-        .ai-status { font-size: 9px; color: #00ffff; margin-left: 5px; border: 1px solid #00ffff; padding: 0 2px; border-radius: 2px;}
+        .pred-b { color: #ff4444; font-weight: bold; font-size: 16px; }
+        .pred-p { color: #4444ff; font-weight: bold; font-size: 16px; }
+        .pred-o { color: #888; font-weight: bold; font-size: 16px; }
+        .pred-reason { color: #888; font-size: 12px; }
+        .ai-status { font-size: 10px; color: #00ffff; margin-left: 5px; border: 1px solid #00ffff; padding: 0 2px; border-radius: 2px;}
 
-        .stats-panel { display: flex; background: #222; padding: 2px; border-bottom: 1px solid #333; font-size: 10px; color: #ccc;}
+        .stats-panel { display: flex; background: #222; padding: 4px; border-bottom: 1px solid #333; font-size: 11px; color: #ccc;}
         .stat-item { flex: 1; text-align: center; border-right: 1px solid #444; }
         .stat-item:last-child { border: none; }
-        .stat-val { font-weight: bold; color: #d4af37; }
+        .stat-val { font-weight: bold; color: #d4af37; font-size: 13px;}
         .stat-accuracy { color: #ff9900; }
 
         .deck-panel {
@@ -41,36 +43,26 @@
             border: 1px solid #333; border-radius: 2px;
         }
         .deck-item { display: flex; flex-direction: column; align-items: center; width: 9%; }
-        .deck-label { font-size: 10px; color: #888; margin-bottom: 2px;}
-        .deck-val { font-size: 12px; font-weight: bold; color: #d4af37; }
+        .deck-label { font-size: 11px; color: #888; margin-bottom: 2px;}
+        .deck-val { font-size: 13px; font-weight: bold; color: #d4af37; }
 
+        /* 珠盘路 (高度缩小释放空间给底部) */
         .road-container { padding: 2px; background: #0a0a0a; flex: none; display: flex; flex-direction: column; gap: 2px;}
-        
-        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 120px; overflow: hidden; width: 100%;}
-        
+        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 105px; overflow: hidden; width: 100%;}
         .road-title { 
-            width: 35px; height: 120px; font-size: 12px; color: #d4af37; background: #222; 
-            border-right: 1px solid #444; 
-            display: flex; justify-content: center; align-items: center; 
+            width: 35px; height: 105px; font-size: 12px; color: #d4af37; background: #222; 
+            border-right: 1px solid #444; display: flex; justify-content: center; align-items: center; 
             writing-mode: vertical-lr; letter-spacing: 2px; 
         }
-        
         .scroll-area { 
-            flex: 1; height: 120px; overflow-x: auto; overflow-y: hidden; 
-            display: flex; align-items: flex-start; 
-            background-image: 
-                linear-gradient(to right, #333 1px, transparent 1px),
-                linear-gradient(to bottom, #333 1px, transparent 1px);
-            background-size: 20px 20px;
-            background-position: -1px -1px;
+            flex: 1; height: 105px; overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; 
+            background-image: linear-gradient(to right, #333 1px, transparent 1px), linear-gradient(to bottom, #333 1px, transparent 1px);
+            background-size: 20px 20px; background-position: -1px -1px;
         }
-        
         .col-wrap { display: flex; flex-direction: row; height: 100%; min-width: 100%; }
-        
         .road-col { display: flex; flex-direction: column; width: 20px; }
         .cell { 
-            width: 20px; height: 20px; 
-            position: relative; display: flex; justify-content: center; align-items: center; 
+            width: 20px; height: 20px; position: relative; display: flex; justify-content: center; align-items: center; 
             font-weight: bold; font-size: 10px; box-sizing: border-box;
         }
         .cell::before {
@@ -79,75 +71,69 @@
         }
         .cell span { position: relative; z-index: 1; }
 
-        .cell.B { color: #ff4444; }
-        .cell.B::before { border-color: #ff4444; }
-        .cell.P { color: #4444ff; }
-        .cell.P::before { border-color: #4444ff; }
-        .cell.T { color: #44ff44; }
-        .cell.T::before { border-color: #44ff44; }
-        .cell.BP { color: #ff4444; }
-        .cell.BP::before { border-color: #ff4444; background: rgba(255,68,68,0.3); }
-        .cell.PP { color: #4444ff; }
-        .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
+        .cell.B { color: #ff4444; } .cell.B::before { border-color: #ff4444; }
+        .cell.P { color: #4444ff; } .cell.P::before { border-color: #4444ff; }
+        .cell.T { color: #44ff44; } .cell.T::before { border-color: #44ff44; }
+        .cell.BP { color: #ff4444; } .cell.BP::before { border-color: #ff4444; background: rgba(255,68,68,0.3); }
+        .cell.PP { color: #4444ff; } .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
         .cell.empty::before { display: none; }
         
-        .cell.PRED_B { color: #ff8888; }
-        .cell.PRED_B::before { border-color: #ff8888; border-style: dashed; }
-        .cell.PRED_P { color: #8888ff; }
-        .cell.PRED_P::before { border-color: #8888ff; border-style: dashed; }
-        .cell.PRED_观察 { color: #888888; }
-        .cell.PRED_观察::before { border-color: #555; border-style: dotted; }
+        .cell.PRED_B { color: #ff8888; } .cell.PRED_B::before { border-color: #ff8888; border-style: dashed; }
+        .cell.PRED_P { color: #8888ff; } .cell.PRED_P::before { border-color: #8888ff; border-style: dashed; }
+        .cell.PRED_观望 { color: #888888; } .cell.PRED_观望::before { border-color: #555; border-style: dotted; }
 
         .spacer { flex: 1; }
 
         .played-area { 
             display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; 
-            padding: 4px; background: #000; border-top: 1px solid #333; height: 25px; align-items: center; flex: none;
+            padding: 4px; background: #000; border-top: 1px solid #333; height: 28px; align-items: center; flex: none;
         }
         .played-card { 
-            background: #333; color: #00ffff; font-size: 10px; font-weight: bold;
-            padding: 1px 6px; border-radius: 10px; border: 1px solid #555; flex-shrink: 0;
+            background: #333; color: #00ffff; font-size: 11px; font-weight: bold;
+            padding: 1px 8px; border-radius: 10px; border: 1px solid #555; flex-shrink: 0;
         }
 
-        .footer { background: #222; padding: 4px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
+        /* 底部操作区 (全面放大) */
+        .footer { background: #222; padding: 6px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
         
-        .input-area { display: flex; gap: 4px; margin-bottom: 4px; }
+        .input-area { display: flex; gap: 4px; margin-bottom: 6px; }
         .card-keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; }
-        .key-btn { padding: 6px 0; background: #333; border: 1px solid #555; border-radius: 4px; color: #fff; font-size: 12px; font-weight: bold; box-shadow: 0 1px 0 #111;}
-        .key-btn:active { transform: translateY(1px); box-shadow: none; }
+        .key-btn { padding: 12px 0; background: #333; border: 1px solid #555; border-radius: 6px; color: #fff; font-size: 16px; font-weight: bold; box-shadow: 0 2px 0 #111;}
+        .key-btn:active { transform: translateY(2px); box-shadow: none; }
         .btn-clear { background: #551111; color: #ff4444; border-color: #882222; }
         
-        .pair-row { display: flex; gap: 4px; margin-bottom: 4px; }
-        .btn-pair { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #555; font-size: 12px; background: transparent; color: #fff;}
+        .pair-row { display: flex; gap: 4px; margin-bottom: 6px; }
+        .btn-pair { flex: 1; padding: 10px 0; border-radius: 6px; border: 1px solid #555; font-size: 15px; background: transparent; color: #fff; font-weight: bold;}
         .btn-pair.bp { color: #ff4444; border-color: #ff4444; }
         .btn-pair.pp { color: #4444ff; border-color: #4444ff; }
         
-        .btn-archive { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #d4af37; font-size: 12px; background: #332b11; color: #d4af37; font-weight: bold;}
+        /* 重置按钮区 */
+        .reset-row { display: flex; gap: 4px; margin-bottom: 6px; }
+        .btn-reset { flex: 1; padding: 8px 0; border-radius: 6px; border: 1px solid #d4af37; font-size: 14px; background: #332b11; color: #d4af37; font-weight: bold; transition: all 0.3s;}
+        .btn-reset:active { background: #555; }
+        .btn-reset-all { border-color: #ff4444; color: #ff4444; background: #331111; }
 
         .action-row { display: flex; gap: 4px; }
-        .btn-act { flex: 1; padding: 8px 0; border: none; border-radius: 4px; font-size: 14px; font-weight: bold; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,0.5);}
-        .btn-act:active { transform: translateY(2px); box-shadow: none; }
+        .btn-act { flex: 1; padding: 15px 0; border: none; border-radius: 6px; font-size: 18px; font-weight: bold; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,0.5);}
+        .btn-act:active { transform: translateY(3px); box-shadow: none; }
         .btn-banker { background-color: #cc0000; flex: 1.5; }
         .btn-player { background-color: #0000cc; flex: 1.5; }
         .btn-tie { background-color: #008800; }
         .btn-undo { background-color: #e6b800; color: #000;}
 
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;
-        }
-        .modal-content {
-            background: #1a1a1a; border: 1px solid #d4af37; border-radius: 8px;
-            width: 90%; max-height: 75%; display: flex; flex-direction: column;
-        }
+        /* 弹窗 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;}
+        .modal-content { background: #1a1a1a; border: 1px solid #d4af37; border-radius: 8px; width: 90%; max-height: 85%; display: flex; flex-direction: column;}
         .modal-header { padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
         .modal-title { color: #d4af37; font-size: 16px; font-weight: bold;}
-        .btn-close { background: transparent; border: none; color: #ff4444; font-size: 18px; font-weight: bold;}
+        .btn-close { background: transparent; border: none; color: #ff4444; font-size: 20px; font-weight: bold;}
+        .modal-tabs { display: flex; border-bottom: 1px solid #333;}
+        .modal-tab { flex: 1; text-align: center; padding: 10px; color: #888; font-size: 14px; font-weight: bold;}
+        .modal-tab.active { color: #d4af37; border-bottom: 2px solid #d4af37;}
         .modal-body { padding: 10px; overflow-y: auto; flex: 1; }
-        .history-item {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px; background: #222; border: 1px solid #444; border-radius: 4px; margin-bottom: 8px;
-        }
+        .data-area { width: 100%; height: 120px; background: #000; color: #00ffff; border: 1px solid #444; padding: 5px; font-size: 12px; font-family: monospace; margin-bottom: 10px; resize: none;}
+        .btn-action-data { width: 100%; padding: 10px; background: #d4af37; color: #000; border: none; border-radius: 4px; font-weight: bold; margin-bottom: 10px;}
+        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border: 1px solid #444; border-radius: 4px; margin-bottom: 8px;}
         .history-info { flex: 1; }
         .history-name { font-size: 14px; color: #fff; margin-bottom: 4px;}
         .history-detail { font-size: 12px; color: #888; }
@@ -155,35 +141,26 @@
         .btn-load { background: #00ffff; color: #000; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
         .btn-del { background: #ff4444; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
         .modal-footer { padding: 10px; border-top: 1px solid #333; text-align: center; }
-        .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 14px; transition: all 0.3s;}
+        .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 12px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 15px;}
         
         ::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(机器学习版 V6.5)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(极简大按钮版 V6.7)</span></div>
         <div class="prob-box">
-            <div class="prob-item">
-                <div class="prob-label">庄胜</div>
-                <div class="prob-val banker" id="prob-b">45.86%</div>
-            </div>
-            <div class="prob-item">
-                <div class="prob-label">闲胜</div>
-                <div class="prob-val player" id="prob-p">44.62%</div>
-            </div>
-            <div class="prob-item">
-                <div class="prob-label">和局</div>
-                <div class="prob-val tie" id="prob-t">9.52%</div>
-            </div>
+            <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
+            <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
+            <div class="prob-item"><div class="prob-label">和局</div><div class="prob-val tie" id="prob-t">9.52%</div></div>
         </div>
     </div>
 
     <div class="prediction-box" id="prediction-box">
         <span>综合推荐：</span>
-        <span class="pred-b" id="pred-type">观望</span>
+        <span class="pred-o" id="pred-type">观望</span>
         <span class="pred-reason" id="pred-reason">(等待数据)</span>
-        <span class="ai-status" id="ai-status">AI 分析中</span>
+        <span class="ai-status" id="ai-status">AI分析中</span>
     </div>
 
     <div class="stats-panel">
@@ -208,7 +185,6 @@
     </div>
 
     <div class="spacer"></div>
-
     <div class="played-area" id="played-area"></div>
 
     <div class="footer">
@@ -225,13 +201,19 @@
                 <button class="key-btn" onclick="inputCard(9)">9</button>
                 <button class="key-btn" onclick="inputCard(0)">10/公</button>
             </div>
-            <button class="key-btn btn-clear" style="width: 40px;" onclick="undoCard()">退<br>牌</button>
+            <button class="key-btn btn-clear" style="width: 50px;" onclick="undoCard()">退<br>牌</button>
+        </div>
+
+        <!-- 功能性按钮：档案、重置路、重置靴 -->
+        <div class="reset-row">
+            <button class="btn-reset" onclick="openArchive()">数据档案</button>
+            <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">一键清空路单</button>
+            <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">重置整副牌靴</button>
         </div>
 
         <div class="pair-row">
             <button class="btn-pair bp" onclick="recordPair('BP')">庄对</button>
             <button class="btn-pair pp" onclick="recordPair('PP')">闲对</button>
-            <button class="btn-archive" onclick="openArchive()">历史档案</button>
         </div>
 
         <div class="action-row">
@@ -245,12 +227,22 @@
     <div class="modal-overlay" id="archive-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="modal-title">牌靴档案管理</div>
+                <div class="modal-title">数据与档案中心</div>
                 <button class="btn-close" onclick="closeArchive()">✕</button>
             </div>
-            <div class="modal-body" id="history-list"></div>
-            <div class="modal-footer">
+            <div class="modal-tabs">
+                <div class="modal-tab active" id="tab-list" onclick="switchModalTab('list')">历史档案</div>
+                <div class="modal-tab" id="tab-data" onclick="switchModalTab('data')">全量备份与恢复</div>
+            </div>
+            <div class="modal-body" id="history-list-view">
+                <div id="history-list"></div>
                 <button class="btn-save-archive" id="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
+            </div>
+            <div class="modal-body" id="data-view" style="display: none;">
+                <p style="color:#888; font-size:12px; margin-bottom:10px;">提示：换手机或重装APP时，先在此处“生成备份代码”并复制保存。换机后，粘贴代码点击“恢复数据”即可还原全部记录。</p>
+                <textarea id="migration-code" class="data-area" placeholder="点击下方按钮生成备份代码，或在此处粘贴您的备份代码..."></textarea>
+                <button class="btn-action-data" onclick="generateBackupCode()">生成并复制备份代码</button>
+                <button class="btn-action-data" style="background:#00ffff;" onclick="restoreFromBackupCode()">读取代码并恢复全部数据</button>
             </div>
         </div>
     </div>
@@ -266,20 +258,14 @@
         let currentPrediction = "观望";
         let currentStrategy = ""; 
 
-        // AI 核心权重字典
-        let aiWeights = {
-            "顺势跟龙": 10,
-            "单跳规律": 10,
-            "双跳规律": 10,
-            "算牌倾向": 10,
-            "三路共振": 10,
-            "状态转移": 10
-        };
+        let aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
+
+        // 重置状态标记
+        let confirmResetRoad = false;
+        let confirmResetAll = false;
 
         window.onload = function() { 
-            initDeckPanel();
-            loadData(); 
-            updateUI(); 
+            initDeckPanel(); loadData(); updateUI(); 
         };
 
         function initDeckPanel() {
@@ -302,28 +288,58 @@
             if (saved) {
                 try {
                     const data = JSON.parse(saved);
-                    history = data.history || [];
-                    predictionHistory = data.predictionHistory || [];
-                    hitCount = data.hitCount || 0;
-                    totalCards = data.totalCards !== undefined ? data.totalCards : 416;
-                    cardHistory = data.cardHistory || [];
-                    deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                    
-                    // 兼容旧版本的数据
+                    history = data.history || []; predictionHistory = data.predictionHistory || [];
+                    hitCount = data.hitCount || 0; totalCards = data.totalCards !== undefined ? data.totalCards : 416;
+                    cardHistory = data.cardHistory || []; deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                     let defWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
                     if (data.aiWeights) {
-                        for (let key in defWeights) {
-                            if (data.aiWeights[key] === undefined) data.aiWeights[key] = 10;
-                        }
+                        for (let key in defWeights) { if (data.aiWeights[key] === undefined) data.aiWeights[key] = 10; }
                         aiWeights = data.aiWeights;
-                    } else {
-                        aiWeights = defWeights;
-                    }
-
-                } catch(e) { console.log("加载数据失败"); }
+                    } else { aiWeights = defWeights; }
+                } catch(e) {}
             }
         }
 
+        // --- 重置功能 ---
+        function resetRoad() {
+            let btn = document.getElementById('btn-reset-road');
+            if (!confirmResetRoad) {
+                confirmResetRoad = true;
+                btn.innerText = "确认清空路单?";
+                btn.style.background = "#ff4444";
+                setTimeout(() => { confirmResetRoad = false; btn.innerText = "一键清空路单"; btn.style.background = "#332b11"; }, 3000);
+            } else {
+                history = [];
+                predictionHistory = [];
+                hitCount = 0;
+                confirmResetRoad = false;
+                btn.innerText = "一键清空路单";
+                btn.style.background = "#332b11";
+                saveData(); updateUI();
+            }
+        }
+
+        function resetAll() {
+            let btn = document.getElementById('btn-reset-all');
+            if (!confirmResetAll) {
+                confirmResetAll = true;
+                btn.innerText = "确认重置整靴?";
+                btn.style.background = "#ff4444";
+                setTimeout(() => { confirmResetAll = false; btn.innerText = "重置整副牌靴"; btn.style.background = "#331111"; }, 3000);
+            } else {
+                history = []; predictionHistory = []; hitCount = 0;
+                totalCards = 416; cardHistory = []; 
+                deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
+                aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
+                
+                confirmResetAll = false;
+                btn.innerText = "重置整副牌靴";
+                btn.style.background = "#331111";
+                saveData(); updateUI();
+            }
+        }
+
+        // --- 核心逻辑 ---
         function recordResult(type) {
             predictionHistory.push(currentPrediction);
             let isHit = false;
@@ -332,17 +348,10 @@
             else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
             else if (currentPrediction === "和" && type === 'T') isHit = true;
 
-            if (isHit) {
-                hitCount++;
-                if (currentStrategy) aiWeights[currentStrategy] += 2; 
-            } else {
-                if (currentStrategy) aiWeights[currentStrategy] -= 1; 
-                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1; 
-            }
+            if (isHit) { hitCount++; if (currentStrategy) aiWeights[currentStrategy] += 2; } 
+            else { if (currentStrategy) aiWeights[currentStrategy] -= 1; if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1; }
 
-            history.push(type);
-            saveData();
-            updateUI();
+            history.push(type); saveData(); updateUI();
         }
 
         function recordPair(type) {
@@ -351,52 +360,37 @@
             if (currentPrediction === "庄" && type === 'BP') isHit = true;
             else if (currentPrediction === "闲" && type === 'PP') isHit = true;
 
-            if (isHit) {
-                hitCount++;
-                if (currentStrategy) aiWeights[currentStrategy] += 2;
-            } else {
-                if (currentStrategy) aiWeights[currentStrategy] -= 1;
-                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1;
-            }
+            if (isHit) { hitCount++; if (currentStrategy) aiWeights[currentStrategy] += 2; } 
+            else { if (currentStrategy) aiWeights[currentStrategy] -= 1; if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1; }
 
             if (type === 'BP') { history.push('B'); history.push('BP'); } 
             else if (type === 'PP') { history.push('P'); history.push('PP'); }
-            saveData();
-            updateUI();
+            saveData(); updateUI();
         }
 
         function undo() {
             if (history.length > 0) { 
                 let removedResult = history.pop();
                 let removedPred = predictionHistory.pop();
-                
                 if (removedPred === "庄" && (removedResult === 'B' || removedResult === 'BP')) hitCount--;
                 else if (removedPred === "闲" && (removedResult === 'P' || removedResult === 'PP')) hitCount--;
                 else if (removedPred === "和" && removedResult === 'T') hitCount--;
-                
                 if (hitCount < 0) hitCount = 0;
-
-                saveData();
-                updateUI(); 
+                saveData(); updateUI(); 
             }
         }
 
         function inputCard(val) {
             if (totalCards <= 0) return;
-            totalCards--;
-            deckCount[val]--;
-            cardHistory.push(val);
-            saveData();
-            updateUI();
+            totalCards--; deckCount[val]--; cardHistory.push(val);
+            saveData(); updateUI();
         }
 
         function undoCard() {
             if (cardHistory.length > 0) {
                 let val = cardHistory.pop();
-                totalCards++;
-                deckCount[val]++;
-                saveData();
-                updateUI();
+                totalCards++; deckCount[val]++;
+                saveData(); updateUI();
             }
         }
 
@@ -416,31 +410,25 @@
             if (predictionHistory.length === 0) accuracy = 0;
             document.getElementById('stat-accuracy').innerText = accuracy + "%";
 
-            for (let i = 1; i <= 9; i++) {
-                document.getElementById(`deck-val-${i}`).innerText = deckCount[i];
-            }
+            for (let i = 1; i <= 9; i++) { document.getElementById(`deck-val-${i}`).innerText = deckCount[i]; }
             document.getElementById('deck-val-0').innerText = deckCount[0];
 
-            let mathB = 45.86;
-            let mathP = 44.62;
+            let mathB = 45.86, mathP = 44.62;
             if (totalCards !== 416) {
                 let pointSum = 0;
                 for (let i = 1; i <= 9; i++) { pointSum += deckCount[i] * i; }
                 pointSum += deckCount[0] * 10;
                 let bias = ((pointSum / totalCards) - 5.3) * 1.5; 
-                mathB = 45.86 + bias;
-                mathP = 44.62 - bias;
+                mathB = 45.86 + bias; mathP = 44.62 - bias;
             }
             let sum = mathB + mathP + 9.52;
             document.getElementById('prob-b').innerText = ((mathB / sum) * 100).toFixed(2) + "%";
             document.getElementById('prob-p').innerText = ((mathP / sum) * 100).toFixed(2) + "%";
 
             calculatePrediction(mathB, mathP);
-            renderRoads();
-            renderPlayedArea(); 
+            renderRoads(); renderPlayedArea(); 
         }
 
-        // 极强 AI 算法池
         function calculatePrediction(mathB, mathP) {
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
             let possiblePredictions = []; 
@@ -450,49 +438,28 @@
                 let prev = cleanHistory[cleanHistory.length - 2];
                 let prev2 = cleanHistory[cleanHistory.length - 3];
 
-                // 策略 1 & 2 & 3: 基础路单
-                if (last === prev && prev === prev2) {
-                    possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "顺势跟龙" });
-                } else if (last !== prev && prev !== prev2 && last === prev2) {
-                    possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "单跳规律" });
-                } else if (cleanHistory.length >= 4) {
+                if (last === prev && prev === prev2) possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "顺势跟龙" });
+                else if (last !== prev && prev !== prev2 && last === prev2) possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "单跳规律" });
+                else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
-                    if (last === prev && prev2 === prev3 && last !== prev2) {
-                        possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "双跳规律" });
-                    }
+                    if (last === prev && prev2 === prev3 && last !== prev2) possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "双跳规律" });
                 }
-
-                // 策略 4: 马尔可夫状态转移概率
-                // 统计当前连庄/连闲的状态，历史上出现这种状态后，下一把开什么
-                let currentStreak = 1;
-                let checkType = last;
-                for (let i = cleanHistory.length - 2; i >= 0; i--) {
-                    if (cleanHistory[i] === checkType) currentStreak++;
-                    else break;
-                }
-                
-                let bTrans = 0, pTrans = 0;
-                let tempStreak = 1;
+                // 状态转移
+                let currentStreak = 1, checkType = last;
+                for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === checkType) currentStreak++; else break; }
+                let bTrans = 0, pTrans = 0, tempStreak = 1;
                 for (let i = 1; i < cleanHistory.length; i++) {
                     if (cleanHistory[i] === cleanHistory[i-1]) tempStreak++;
-                    else {
-                        if (tempStreak === currentStreak) {
-                            if (cleanHistory[i] === 'B') bTrans++;
-                            else pTrans++;
-                        }
-                        tempStreak = 1;
-                    }
+                    else { if (tempStreak === currentStreak) { if (cleanHistory[i] === 'B') bTrans++; else pTrans++; } tempStreak = 1; }
                 }
                 if (tempStreak === currentStreak && cleanHistory.length > currentStreak) {
-                    // 这里只统计到了历史，如果历史统计准确率较高，则给出推荐
                     let totalTrans = bTrans + pTrans;
                     if (totalTrans >= 2) {
                         if (bTrans > pTrans) possiblePredictions.push({ type: '庄', strategy: "状态转移" });
                         else if (pTrans > bTrans) possiblePredictions.push({ type: '闲', strategy: "状态转移" });
                     }
                 }
-
-                // 策略 5: 三路共振（大眼仔、小路、曱甴路）
+                // 三路共振
                 let bigRoadGrid = generateBigRoadGrid();
                 const getLastPoint = (startCol, startRow) => {
                     let c = bigRoadGrid.length - 1;
@@ -512,31 +479,22 @@
                 let redCount = (p1==='R'?1:0) + (p2==='R'?1:0) + (p3==='R'?1:0);
                 let blueCount = (p1==='B'?1:0) + (p2==='B'?1:0) + (p3==='B'?1:0);
                 
-                if (redCount >= 2) {
-                    // 多红齐整，顺势跟龙或者跟上一把
-                    possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "三路共振" });
-                } else if (blueCount >= 2) {
-                    // 多蓝不齐，易爆冷跳
-                    possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "三路共振" });
-                }
+                if (redCount >= 2) possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "三路共振" });
+                else if (blueCount >= 2) possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "三路共振" });
             }
             
-            // 策略 6: 算牌倾向（永远存在）
-            possiblePredictions.push({ type: mathB > mathP ? "庄" : "闲", strategy: "算牌倾向" });
+            // 兜底策略修改：概率极度接近时，不要无脑推庄
+            if (Math.abs(mathB - mathP) > 1.5) {
+                possiblePredictions.push({ type: mathB > mathP ? "庄" : "闲", strategy: "算牌倾向" });
+            } else {
+                possiblePredictions.push({ type: "观望", strategy: "算牌倾向" });
+            }
 
-            // AI 智能决策：选择权重最高的推荐
-            let bestPrediction = possiblePredictions[0];
-            let highestWeight = -1;
-
+            let bestPrediction = possiblePredictions[0], highestWeight = -1;
             for (let i = 0; i < possiblePredictions.length; i++) {
                 let p = possiblePredictions[i];
                 let weight = aiWeights[p.strategy];
-                
-                // 如果出现同分情况，优先采纳更加“智能”的策略
-                if (weight > highestWeight) {
-                    highestWeight = weight;
-                    bestPrediction = p;
-                }
+                if (weight > highestWeight) { highestWeight = weight; bestPrediction = p; }
             }
 
             currentPrediction = bestPrediction.type;
@@ -544,54 +502,29 @@
 
             let typeEl = document.getElementById('pred-type');
             typeEl.innerText = currentPrediction;
-            typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : '');
+            typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : 'pred-o');
             
             document.getElementById('pred-reason').innerText = `(${currentStrategy})`;
-            
             let statusEl = document.getElementById('ai-status');
             statusEl.innerText = `AI权重: ${highestWeight}`;
             
-            // 权重越高，颜色越亮，代表 AI 越自信
-            if (highestWeight >= 15) {
-                statusEl.style.color = "#ffd700"; 
-                statusEl.style.borderColor = "#ffd700";
-            } else if (highestWeight >= 10) {
-                statusEl.style.color = "#00ffff"; 
-                statusEl.style.borderColor = "#00ffff";
-            } else {
-                statusEl.style.color = "#888888"; 
-                statusEl.style.borderColor = "#888888";
-            }
+            if (highestWeight >= 15) { statusEl.style.color = "#ffd700"; statusEl.style.borderColor = "#ffd700"; } 
+            else if (highestWeight >= 10) { statusEl.style.color = "#00ffff"; statusEl.style.borderColor = "#00ffff"; } 
+            else { statusEl.style.color = "#888888"; statusEl.style.borderColor = "#888888"; }
         }
 
-        // 生成大路用于后台计算（不渲染）
         function generateBigRoadGrid() {
-            let bigRoadGrid = []; 
-            let currentCol = 0;
-            let currentRow = 0;
-            let lastType = null;
-
+            let bigRoadGrid = [], currentCol = 0, currentRow = 0, lastType = null;
             history.forEach(type => {
                 if (type === 'T') return; 
                 let baseType = (type === 'BP') ? 'B' : ((type === 'PP') ? 'P' : type);
-
-                if (lastType === null) {
-                    bigRoadGrid[currentCol] = [];
-                    bigRoadGrid[currentCol][currentRow] = type;
-                    lastType = baseType;
-                } else if (baseType === lastType) {
-                    currentCol++;
-                    if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = [];
-                    bigRoadGrid[currentCol][currentRow] = type;
-                } else {
+                if (lastType === null) { bigRoadGrid[currentCol] = []; bigRoadGrid[currentCol][currentRow] = type; lastType = baseType; } 
+                else if (baseType === lastType) { currentCol++; if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = []; bigRoadGrid[currentCol][currentRow] = type; } 
+                else {
                     currentRow++;
-                    if (currentRow >= 6) { 
-                        currentRow = 0;
-                        currentCol++;
-                    }
+                    if (currentRow >= 6) { currentRow = 0; currentCol++; }
                     if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = [];
-                    bigRoadGrid[currentCol][currentRow] = type;
-                    lastType = baseType;
+                    bigRoadGrid[currentCol][currentRow] = type; lastType = baseType;
                 }
             });
             return bigRoadGrid;
@@ -608,18 +541,11 @@
             let index = 0;
 
             for (let c = 0; c < neededCols; c++) {
-                let colDiv = document.createElement('div');
-                colDiv.className = 'road-col';
-                
+                let colDiv = document.createElement('div'); colDiv.className = 'road-col';
                 for (let r = 0; r < 6; r++) {
-                    let cell = document.createElement('div');
-                    cell.className = 'cell';
-                    
+                    let cell = document.createElement('div'); cell.className = 'cell';
                     if (index < dataArray.length) {
-                        let type = dataArray[index];
-                        let text = '';
-                        let styleClass = '';
-                        
+                        let type = dataArray[index], text = '', styleClass = '';
                         if (type === 'B') { text = '庄'; styleClass = 'B'; }
                         else if (type === 'P') { text = '闲'; styleClass = 'P'; }
                         else if (type === 'T') { text = '和'; styleClass = 'T'; }
@@ -627,108 +553,104 @@
                         else if (type === 'PP') { text = '闲'; styleClass = 'PP'; }
                         else if (type === '庄') { text = '庄'; styleClass = 'PRED_B'; }
                         else if (type === '闲') { text = '闲'; styleClass = 'PRED_P'; }
-                        else if (type === '观望') { text = '观'; styleClass = 'PRED_观察'; }
-
+                        else if (type === '观望') { text = '观'; styleClass = 'PRED_观望'; }
                         cell.innerHTML = `<span>${text}</span>`;
                         if (styleClass) cell.classList.add(styleClass);
-                    } else {
-                        cell.classList.add('empty');
-                    }
-                    colDiv.appendChild(cell);
-                    index++;
+                    } else { cell.classList.add('empty'); }
+                    colDiv.appendChild(cell); index++;
                 }
                 grid.appendChild(colDiv);
             }
         }
 
         function renderPlayedArea() {
-            const area = document.getElementById('played-area');
-            area.innerHTML = '';
+            const area = document.getElementById('played-area'); area.innerHTML = '';
             let recentCards = cardHistory.slice(-20);
             recentCards.forEach(val => {
-                let span = document.createElement('span');
-                span.className = 'played-card';
+                let span = document.createElement('span'); span.className = 'played-card';
                 span.innerText = val === 0 ? '10' : (val === 1 ? 'A' : val);
                 area.appendChild(span);
             });
             area.scrollLeft = area.scrollWidth;
         }
 
-        function openArchive() { renderArchiveList(); document.getElementById('archive-modal').style.display = 'flex'; }
+        // --- 档案与备份 (保持不变) ---
+        function switchModalTab(tab) {
+            if (tab === 'list') {
+                document.getElementById('tab-list').classList.add('active');
+                document.getElementById('tab-data').classList.remove('active');
+                document.getElementById('history-list-view').style.display = 'block';
+                document.getElementById('data-view').style.display = 'none';
+            } else {
+                document.getElementById('tab-list').classList.remove('active');
+                document.getElementById('tab-data').classList.add('active');
+                document.getElementById('history-list-view').style.display = 'none';
+                document.getElementById('data-view').style.display = 'block';
+            }
+        }
+        function generateBackupCode() {
+            let allData = { current: localStorage.getItem('baccarat_v3_current'), archives: localStorage.getItem('baccarat_v3_archives') };
+            let code = btoa(encodeURIComponent(JSON.stringify(allData)));
+            document.getElementById('migration-code').value = code;
+            const textarea = document.getElementById('migration-code'); textarea.select(); document.execCommand('copy');
+            alert("备份代码已生成并自动复制！请发到微信保存。");
+        }
+        function restoreFromBackupCode() {
+            let code = document.getElementById('migration-code').value.trim();
+            if (!code) { alert("请先粘贴备份代码！"); return; }
+            try {
+                let jsonStr = decodeURIComponent(atob(code));
+                let allData = JSON.parse(jsonStr);
+                if (allData.current) localStorage.setItem('baccarat_v3_current', allData.current);
+                if (allData.archives) localStorage.setItem('baccarat_v3_archives', allData.archives);
+                alert("数据恢复成功！即将刷新页面。"); location.reload();
+            } catch(e) { alert("备份代码有误或已损坏，请检查！"); }
+        }
+        function openArchive() { switchModalTab('list'); renderArchiveList(); document.getElementById('archive-modal').style.display = 'flex'; }
         function closeArchive() { document.getElementById('archive-modal').style.display = 'none'; }
-
         function saveCurrentShoeToArchive() {
             if (history.length === 0 && cardHistory.length === 0) {
                 let btn = document.getElementById('btn-save-archive');
-                btn.innerText = "当前数据为空！";
-                btn.style.background = "#ff4444";
+                btn.innerText = "当前数据为空！"; btn.style.background = "#ff4444";
                 setTimeout(() => { btn.innerText = "保存当前牌靴到档案"; btn.style.background = "#d4af37"; }, 1500);
                 return;
             }
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let now = new Date();
             let name = "牌靴 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0');
-
-            let newArchive = {
-                id: Date.now().toString(), name: name, time: now.toLocaleString(),
-                data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights }
-            };
-            archives.unshift(newArchive); 
-            localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
+            let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights } };
+            archives.unshift(newArchive); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
             renderArchiveList();
-            
             let btn = document.getElementById('btn-save-archive');
-            btn.innerText = "保存成功！";
-            btn.style.background = "#00ffff";
+            btn.innerText = "保存成功！"; btn.style.background = "#00ffff";
             setTimeout(() => { btn.innerText = "保存当前牌靴到档案"; btn.style.background = "#d4af37"; }, 1500);
         }
-
         function renderArchiveList() {
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             const list = document.getElementById('history-list');
             if (archives.length === 0) { list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">暂无历史档案</div>'; return; }
-
             let html = '';
             archives.forEach(item => {
-                let totalRounds = item.data.history.length;
-                html += `
-                    <div class="history-item">
-                        <div class="history-info">
-                            <div class="history-name">${item.name}</div>
-                            <div class="history-detail">局数: ${totalRounds}局</div>
-                        </div>
-                        <div class="history-actions">
-                            <button class="btn-load" onclick="loadArchive('${item.id}')">读取</button>
-                            <button class="btn-del" onclick="deleteArchive('${item.id}')">删除</button>
-                        </div>
-                    </div>
-                `;
+                html += `<div class="history-item"><div class="history-info"><div class="history-name">${item.name}</div><div class="history-detail">局数: ${item.data.history.length}局</div></div><div class="history-actions"><button class="btn-load" onclick="loadArchive('${item.id}')">读取</button><button class="btn-del" onclick="deleteArchive('${item.id}')">删除</button></div></div>`;
             });
             list.innerHTML = html;
         }
-
         function loadArchive(id) {
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let target = archives.find(a => a.id === id);
             if (target) {
                 history = JSON.parse(JSON.stringify(target.data.history || []));
                 predictionHistory = JSON.parse(JSON.stringify(target.data.predictionHistory || []));
-                hitCount = target.data.hitCount || 0;
-                totalCards = target.data.totalCards || 416;
+                hitCount = target.data.hitCount || 0; totalCards = target.data.totalCards || 416;
                 cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || []));
                 deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
                 aiWeights = JSON.parse(JSON.stringify(target.data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 }));
-                saveData();
-                updateUI();
-                closeArchive();
+                saveData(); updateUI(); closeArchive();
             }
         }
-
         function deleteArchive(id) {
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
-            archives = archives.filter(a => a.id !== id);
-            localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
-            renderArchiveList();
+            archives = archives.filter(a => a.id !== id); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives)); renderArchiveList();
         }
     </script>
 </body>
