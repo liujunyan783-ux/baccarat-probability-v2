@@ -8,6 +8,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body { background-color: #111; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
+        /* 顶部信息区 */
         .header { padding: 2px; border-bottom: 1px solid #333; text-align: center; background: #0a0a0a;}
         .title { font-size: 12px; font-weight: bold; }
         .version { font-size: 10px; color: #ff4444; }
@@ -20,6 +21,7 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
+        /* 综合推荐框 */
         .prediction-box { 
             margin: 2px; padding: 4px; text-align: center; border-radius: 4px; font-size: 12px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
@@ -28,12 +30,15 @@
         .pred-p { color: #4444ff; font-weight: bold; font-size: 14px; }
         .pred-reason { color: #888; font-size: 11px; }
 
+        /* 统计面板 */
         .stats-panel { display: flex; background: #222; padding: 2px; border-bottom: 1px solid #333; font-size: 10px; color: #ccc;}
         .stat-item { flex: 1; text-align: center; border-right: 1px solid #444; }
         .stat-item:last-child { border: none; }
         .stat-val { font-weight: bold; color: #d4af37; }
         .stat-cards { color: #00ffff; }
+        .stat-accuracy { color: #ff9900; } /* 准确率高亮色 */
 
+        /* 剩余牌明细栏 */
         .deck-panel {
             display: flex; justify-content: space-between; 
             background: #1a1a1a; padding: 4px; margin: 2px;
@@ -43,36 +48,38 @@
         .deck-label { font-size: 10px; color: #888; margin-bottom: 2px;}
         .deck-val { font-size: 12px; font-weight: bold; color: #d4af37; }
 
-        .road-container { padding: 2px; background: #0a0a0a; flex: none; }
-        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 144px; overflow: hidden; width: 100%;}
+        /* 双路单主区域 */
+        .road-container { padding: 2px; background: #0a0a0a; flex: none; display: flex; flex-direction: column; gap: 2px;}
+        
+        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 120px; overflow: hidden; width: 100%;}
         
         .road-title { 
-            width: 35px; height: 144px; font-size: 12px; color: #d4af37; background: #222; 
+            width: 35px; height: 120px; font-size: 12px; color: #d4af37; background: #222; 
             border-right: 1px solid #444; 
             display: flex; justify-content: center; align-items: center; 
             writing-mode: vertical-lr; letter-spacing: 2px; 
         }
         
         .scroll-area { 
-            flex: 1; height: 144px; overflow-x: auto; overflow-y: hidden; 
+            flex: 1; height: 120px; overflow-x: auto; overflow-y: hidden; 
             display: flex; align-items: flex-start; 
             background-image: 
                 linear-gradient(to right, #333 1px, transparent 1px),
                 linear-gradient(to bottom, #333 1px, transparent 1px);
-            background-size: 24px 24px;
+            background-size: 20px 20px;
             background-position: -1px -1px;
         }
         
         .col-wrap { display: flex; flex-direction: row; height: 100%; min-width: 100%; }
         
-        .road-col { display: flex; flex-direction: column; width: 24px; }
+        .road-col { display: flex; flex-direction: column; width: 20px; }
         .cell { 
-            width: 24px; height: 24px; 
+            width: 20px; height: 20px; 
             position: relative; display: flex; justify-content: center; align-items: center; 
-            font-weight: bold; font-size: 11px; box-sizing: border-box;
+            font-weight: bold; font-size: 10px; box-sizing: border-box;
         }
         .cell::before {
-            content: ''; position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px;
+            content: ''; position: absolute; top: 1px; left: 1px; right: 1px; bottom: 1px;
             border-radius: 50%; border: 1px solid transparent; z-index: 0;
         }
         .cell span { position: relative; z-index: 1; }
@@ -88,18 +95,28 @@
         .cell.PP { color: #4444ff; }
         .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
         .cell.empty::before { display: none; }
+        
+        /* 预测路单专用颜色 */
+        .cell.PRED_B { color: #ff8888; }
+        .cell.PRED_B::before { border-color: #ff8888; border-style: dashed; }
+        .cell.PRED_P { color: #8888ff; }
+        .cell.PRED_P::before { border-color: #8888ff; border-style: dashed; }
+        .cell.PRED_观察 { color: #888888; }
+        .cell.PRED_观察::before { border-color: #555; border-style: dotted; }
 
         .spacer { flex: 1; }
 
+        /* 发牌记录流水区 */
         .played-area { 
             display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; 
-            padding: 4px; background: #000; border-top: 1px solid #333; height: 30px; align-items: center; flex: none;
+            padding: 4px; background: #000; border-top: 1px solid #333; height: 25px; align-items: center; flex: none;
         }
         .played-card { 
-            background: #333; color: #00ffff; font-size: 12px; font-weight: bold;
-            padding: 2px 8px; border-radius: 12px; border: 1px solid #555; flex-shrink: 0;
+            background: #333; color: #00ffff; font-size: 10px; font-weight: bold;
+            padding: 1px 6px; border-radius: 10px; border: 1px solid #555; flex-shrink: 0;
         }
 
+        /* 底部操作区 */
         .footer { background: #222; padding: 4px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
         
         .input-area { display: flex; gap: 4px; margin-bottom: 4px; }
@@ -156,7 +173,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(流畅档案版 V6.2)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(预测验证版 V6.3)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -184,15 +201,21 @@
         <div class="stat-item">庄<br><span class="stat-val" id="stat-b">0</span></div>
         <div class="stat-item">闲<br><span class="stat-val" id="stat-p">0</span></div>
         <div class="stat-item">和<br><span class="stat-val" id="stat-t">0</span></div>
-        <div class="stat-item">余牌<br><span class="stat-val stat-cards" id="stat-cards">416</span></div>
+        <div class="stat-item">命中率<br><span class="stat-val stat-accuracy" id="stat-accuracy">0%</span></div>
     </div>
 
     <div class="deck-panel" id="deck-panel"></div>
 
+    <!-- 实际路单 -->
     <div class="road-container">
         <div class="road-box">
-            <div class="road-title">珠盘路</div>
+            <div class="road-title" style="color:#d4af37;">实际珠盘</div>
             <div class="scroll-area" id="bead-scroll"><div class="col-wrap" id="bead-plate"></div></div>
+        </div>
+        <!-- 预测路单 -->
+        <div class="road-box" style="margin-top: 2px;">
+            <div class="road-title" style="color:#00ffff;">预测路单</div>
+            <div class="scroll-area" id="pred-scroll"><div class="col-wrap" id="pred-plate"></div></div>
         </div>
     </div>
 
@@ -238,9 +261,7 @@
                 <div class="modal-title">牌靴档案管理</div>
                 <button class="btn-close" onclick="closeArchive()">✕</button>
             </div>
-            <div class="modal-body" id="history-list">
-                <!-- 历史记录列表 -->
-            </div>
+            <div class="modal-body" id="history-list"></div>
             <div class="modal-footer">
                 <button class="btn-save-archive" id="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
             </div>
@@ -249,9 +270,14 @@
 
     <script>
         let history = [];
+        let predictionHistory = []; // 记录每局的预测
+        let hitCount = 0; // 命中次数
         let totalCards = 416;
         let cardHistory = []; 
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
+
+        // 当前系统推荐
+        let currentPrediction = "观望";
 
         window.onload = function() { 
             initDeckPanel();
@@ -270,7 +296,7 @@
         }
 
         function saveData() {
-            const data = { history, totalCards, cardHistory, deckCount };
+            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount };
             localStorage.setItem('baccarat_v3_current', JSON.stringify(data));
         }
 
@@ -280,6 +306,8 @@
                 try {
                     const data = JSON.parse(saved);
                     history = data.history || [];
+                    predictionHistory = data.predictionHistory || [];
+                    hitCount = data.hitCount || 0;
                     totalCards = data.totalCards !== undefined ? data.totalCards : 416;
                     cardHistory = data.cardHistory || [];
                     deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
@@ -288,12 +316,23 @@
         }
 
         function recordResult(type) {
+            // 记录预测结果与实际对比
+            predictionHistory.push(currentPrediction);
+            if (currentPrediction === "庄" && (type === 'B' || type === 'BP')) hitCount++;
+            else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) hitCount++;
+            else if (currentPrediction === "和" && type === 'T') hitCount++;
+
             history.push(type);
             saveData();
             updateUI();
         }
 
         function recordPair(type) {
+            // 对子也计入预测
+            predictionHistory.push(currentPrediction);
+            if (currentPrediction === "庄" && type === 'BP') hitCount++;
+            else if (currentPrediction === "闲" && type === 'PP') hitCount++;
+
             if (type === 'BP') { history.push('B'); history.push('BP'); } 
             else if (type === 'PP') { history.push('P'); history.push('PP'); }
             saveData();
@@ -302,7 +341,16 @@
 
         function undo() {
             if (history.length > 0) { 
-                history.pop(); 
+                let removedResult = history.pop();
+                let removedPred = predictionHistory.pop();
+                
+                // 撤销命中
+                if (removedPred === "庄" && (removedResult === 'B' || removedResult === 'BP')) hitCount--;
+                else if (removedPred === "闲" && (removedResult === 'P' || removedResult === 'PP')) hitCount--;
+                else if (removedPred === "和" && removedResult === 'T') hitCount--;
+                
+                if (hitCount < 0) hitCount = 0;
+
                 saveData();
                 updateUI(); 
             }
@@ -338,13 +386,18 @@
             document.getElementById('stat-b').innerText = b;
             document.getElementById('stat-p').innerText = p;
             document.getElementById('stat-t').innerText = t;
-            document.getElementById('stat-cards').innerText = totalCards;
+            
+            // 计算准确率
+            let accuracy = history.length > 0 ? ((hitCount / predictionHistory.length) * 100).toFixed(1) : 0;
+            if (predictionHistory.length === 0) accuracy = 0;
+            document.getElementById('stat-accuracy').innerText = accuracy + "%";
 
             for (let i = 1; i <= 9; i++) {
                 document.getElementById(`deck-val-${i}`).innerText = deckCount[i];
             }
             document.getElementById('deck-val-0').innerText = deckCount[0];
 
+            // 算牌概率
             let mathB = 45.86;
             let mathP = 44.62;
             if (totalCards !== 416) {
@@ -359,9 +412,103 @@
             document.getElementById('prob-b').innerText = ((mathB / sum) * 100).toFixed(2) + "%";
             document.getElementById('prob-p').innerText = ((mathP / sum) * 100).toFixed(2) + "%";
 
-            updatePrediction(mathB, mathP);
-            renderBeadPlate();
+            // 核心：计算当前推荐 & 渲染路单
+            calculatePrediction(mathB, mathP);
+            renderRoads();
             renderPlayedArea(); 
+        }
+
+        function calculatePrediction(mathB, mathP) {
+            let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
+            // 注意：这里为了简单，只计算纯庄闲，和局不计入大路趋势
+            
+            currentPrediction = "观望";
+            let predReason = "(数据不足)";
+
+            if (cleanHistory.length >= 3) {
+                let last = cleanHistory[cleanHistory.length - 1];
+                let prev = cleanHistory[cleanHistory.length - 2];
+                let prev2 = cleanHistory[cleanHistory.length - 3];
+
+                // 长龙
+                if (last === prev && prev === prev2) {
+                    currentPrediction = last === 'B' ? '庄' : '闲';
+                    predReason = "(长龙顺势)";
+                } 
+                // 单跳
+                else if (last !== prev && prev !== prev2 && last === prev2) {
+                    currentPrediction = last === 'B' ? '闲' : '庄';
+                    predReason = "(单跳规律)";
+                } 
+                // 双跳
+                else if (cleanHistory.length >= 4) {
+                    let prev3 = cleanHistory[cleanHistory.length - 4];
+                    if (last === prev && prev2 === prev3 && last !== prev2) {
+                        currentPrediction = last === 'B' ? '闲' : '庄';
+                        predReason = "(双跳规律)";
+                    }
+                }
+            }
+            
+            // 兜底：看算牌概率
+            if (currentPrediction === "观望") {
+                currentPrediction = mathB > mathP ? "庄" : "闲";
+                predReason = "(牌型倾向)";
+            }
+
+            let typeEl = document.getElementById('pred-type');
+            typeEl.innerText = currentPrediction;
+            typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : '');
+            document.getElementById('pred-reason').innerText = predReason;
+        }
+
+        function renderRoads() {
+            // 渲染实际路单
+            renderRoad(document.getElementById('bead-plate'), history);
+            // 渲染预测路单
+            renderRoad(document.getElementById('pred-plate'), predictionHistory);
+        }
+
+        // 通用路单渲染（6行）
+        function renderRoad(grid, dataArray) {
+            grid.innerHTML = '';
+            let neededCols = Math.max(15, Math.ceil(dataArray.length / 6) + 1);
+            let index = 0;
+
+            for (let c = 0; c < neededCols; c++) {
+                let colDiv = document.createElement('div');
+                colDiv.className = 'road-col';
+                
+                for (let r = 0; r < 6; r++) {
+                    let cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    if (index < dataArray.length) {
+                        let type = dataArray[index];
+                        let text = '';
+                        let styleClass = '';
+                        
+                        // 如果是实际路
+                        if (type === 'B') { text = '庄'; styleClass = 'B'; }
+                        else if (type === 'P') { text = '闲'; styleClass = 'P'; }
+                        else if (type === 'T') { text = '和'; styleClass = 'T'; }
+                        else if (type === 'BP') { text = '庄'; styleClass = 'BP'; }
+                        else if (type === 'PP') { text = '闲'; styleClass = 'PP'; }
+                        // 如果是预测路
+                        else if (type === '庄') { text = '庄'; styleClass = 'PRED_B'; }
+                        else if (type === '闲') { text = '闲'; styleClass = 'PRED_P'; }
+                        else if (type === '观望') { text = '观'; styleClass = 'PRED_观察'; }
+
+                        cell.innerHTML = `<span>${text}</span>`;
+                        if (styleClass) cell.classList.add(styleClass);
+                    } else {
+                        cell.classList.add('empty');
+                    }
+                    colDiv.appendChild(cell);
+                    index++;
+                }
+                grid.appendChild(colDiv);
+            }
         }
 
         function renderPlayedArea() {
@@ -377,80 +524,9 @@
             area.scrollLeft = area.scrollWidth;
         }
 
-        function updatePrediction(mathB, mathP) {
-            let cleanHistory = history.filter(t => t !== 'T');
-            let predType = "观望";
-            let predReason = "(数据不足)";
-
-            if (cleanHistory.length >= 3) {
-                let last = cleanHistory[cleanHistory.length - 1];
-                let prev = cleanHistory[cleanHistory.length - 2];
-                let prev2 = cleanHistory[cleanHistory.length - 3];
-
-                if (last === prev && prev === prev2) {
-                    predType = last === 'B' ? '庄' : '闲';
-                    predReason = "(长龙顺势)";
-                } else if (last !== prev && prev !== prev2 && last === prev2) {
-                    predType = last === 'B' ? '闲' : '庄';
-                    predReason = "(单跳规律)";
-                } else if (cleanHistory.length >= 4) {
-                    let prev3 = cleanHistory[cleanHistory.length - 4];
-                    if (last === prev && prev2 === prev3 && last !== prev2) {
-                        predType = last === 'B' ? '闲' : '庄';
-                        predReason = "(双跳规律)";
-                    }
-                }
-            }
-            if (predType === "观望") {
-                predType = mathB > mathP ? "庄" : "闲";
-                predReason = "(牌型倾向)";
-            }
-
-            let typeEl = document.getElementById('pred-type');
-            typeEl.innerText = predType;
-            typeEl.className = predType === '庄' ? 'pred-b' : (predType === '闲' ? 'pred-p' : '');
-            document.getElementById('pred-reason').innerText = predReason;
-        }
-
-        function renderBeadPlate() {
-            const grid = document.getElementById('bead-plate');
-            grid.innerHTML = '';
-            
-            let neededCols = Math.max(15, Math.ceil(history.length / 6) + 1);
-            let historyIndex = 0;
-
-            for (let c = 0; c < neededCols; c++) {
-                let colDiv = document.createElement('div');
-                colDiv.className = 'road-col';
-                
-                for (let r = 0; r < 6; r++) {
-                    let cell = document.createElement('div');
-                    cell.className = 'cell';
-                    
-                    if (historyIndex < history.length) {
-                        let type = history[historyIndex];
-                        let text = type === 'BP' ? '庄' : (type === 'PP' ? '闲' : (type === 'B' ? '庄' : (type === 'P' ? '闲' : '和')));
-                        cell.innerHTML = `<span>${text}</span>`;
-                        cell.classList.add(type);
-                    } else {
-                        cell.classList.add('empty');
-                    }
-                    colDiv.appendChild(cell);
-                    historyIndex++;
-                }
-                grid.appendChild(colDiv);
-            }
-        }
-
-        // 档案功能
-        function openArchive() {
-            renderArchiveList();
-            document.getElementById('archive-modal').style.display = 'flex';
-        }
-
-        function closeArchive() {
-            document.getElementById('archive-modal').style.display = 'none';
-        }
+        // 档案功能 (保持不变)
+        function openArchive() { renderArchiveList(); document.getElementById('archive-modal').style.display = 'flex'; }
+        function closeArchive() { document.getElementById('archive-modal').style.display = 'none'; }
 
         function saveCurrentShoeToArchive() {
             if (history.length === 0 && cardHistory.length === 0) {
@@ -465,17 +541,13 @@
             let name = "牌靴 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0');
 
             let newArchive = {
-                id: Date.now().toString(),
-                name: name,
-                time: now.toLocaleString(),
-                data: { history, totalCards, cardHistory, deckCount }
+                id: Date.now().toString(), name: name, time: now.toLocaleString(),
+                data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount }
             };
             archives.unshift(newArchive); 
             localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
-            
             renderArchiveList();
             
-            // 按钮提示反馈
             let btn = document.getElementById('btn-save-archive');
             btn.innerText = "保存成功！";
             btn.style.background = "#00ffff";
@@ -485,10 +557,7 @@
         function renderArchiveList() {
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             const list = document.getElementById('history-list');
-            if (archives.length === 0) {
-                list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">暂无历史档案</div>';
-                return;
-            }
+            if (archives.length === 0) { list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">暂无历史档案</div>'; return; }
 
             let html = '';
             archives.forEach(item => {
@@ -513,10 +582,12 @@
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let target = archives.find(a => a.id === id);
             if (target) {
-                history = JSON.parse(JSON.stringify(target.data.history));
-                totalCards = target.data.totalCards;
-                cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory));
-                deckCount = JSON.parse(JSON.stringify(target.data.deckCount));
+                history = JSON.parse(JSON.stringify(target.data.history || []));
+                predictionHistory = JSON.parse(JSON.stringify(target.data.predictionHistory || []));
+                hitCount = target.data.hitCount || 0;
+                totalCards = target.data.totalCards || 416;
+                cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || []));
+                deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
                 saveData();
                 updateUI();
                 closeArchive();
