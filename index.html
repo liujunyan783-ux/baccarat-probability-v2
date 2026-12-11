@@ -161,7 +161,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(锁定命中版 V8.4)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(自学习版 V8.7)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -311,18 +311,22 @@
         let currentPrediction = "观望";
         let currentStrategy = ""; 
         
-        let consecutiveErrors = 0;
-        let consecutiveSamePred = 0;
-        let lastPrediction = "";
-
         let currentCommMode = 'standard';
-        let aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
         let confirmResetRoad = false;
         let confirmResetAll = false;
 
+        // === 核心：AI 大脑（策略权重字典） ===
+        let aiBrain = {
+            "顺势跟龙": 10,
+            "抓断龙": 10,
+            "单跳反打": 10,
+            "双跳反打": 10,
+            "算牌偏庄": 10,
+            "算牌偏闲": 10
+        };
+
         window.onload = function() { 
             initDeckPanel(); loadData(); 
-            // 初始化时，先计算一次预测，保证界面有东西
             if(history.length < MAX_ROUNDS) calculateNextPrediction();
             renderUI(); 
         };
@@ -339,7 +343,7 @@
         }
 
         function saveData() {
-            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights, consecutiveErrors, currentCommMode };
+            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, currentCommMode, aiBrain };
             localStorage.setItem('baccarat_v3_current', JSON.stringify(data));
         }
 
@@ -351,14 +355,14 @@
                     history = data.history || []; predictionHistory = data.predictionHistory || [];
                     hitCount = data.hitCount || 0; totalCards = data.totalCards !== undefined ? data.totalCards : 416;
                     cardHistory = data.cardHistory || []; deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                    consecutiveErrors = data.consecutiveErrors || 0;
                     currentCommMode = data.currentCommMode || 'standard';
                     
-                    let defWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
-                    if (data.aiWeights) {
-                        for (let key in defWeights) { if (data.aiWeights[key] === undefined) data.aiWeights[key] = 10; }
-                        aiWeights = data.aiWeights;
-                    } else { aiWeights = defWeights; }
+                    // 恢复 AI 记忆
+                    if (data.aiBrain) {
+                        for (let key in aiBrain) {
+                            if (data.aiBrain[key] !== undefined) aiBrain[key] = data.aiBrain[key];
+                        }
+                    }
 
                     setCommMode(currentCommMode, true); 
                 } catch(e) {}
@@ -397,11 +401,7 @@
             if (deckCount[targetDeckIndex] > 0) { deckCount[targetDeckIndex] -= 1; }
             totalCards -= totalToDeduct;
             cardHistory.push("削" + displayName);
-            saveData(); 
-            
-            // 削牌属于输入环节，不改变当前锁定预测
-            renderUI(); 
-            closeBurnModal();
+            saveData(); renderUI(); closeBurnModal();
             alert(`已削牌：明牌${displayName}，暗牌${numToBurn}张。共扣除 ${totalToDeduct} 张牌。`);
         }
 
@@ -412,12 +412,12 @@
                 setTimeout(() => { confirmResetRoad = false; btn.innerText = "换靴清空(留AI)"; btn.style.background = "#332b11"; }, 3000);
             } else {
                 if (history.length > 0) { autoSaveCurrentShoe(); }
-                history = []; predictionHistory = []; hitCount = 0; consecutiveErrors = 0;
+                history = []; predictionHistory = []; hitCount = 0;
                 totalCards = 416; cardHistory = []; 
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                 confirmResetRoad = false; btn.innerText = "换靴清空(留AI)"; btn.style.background = "#332b11";
                 saveData(); 
-                calculateNextPrediction(); // 换靴重置预测
+                calculateNextPrediction(); 
                 renderUI();
             }
         }
@@ -426,7 +426,7 @@
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let now = new Date();
             let name = "自动存档 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0') + " (" + history.length + "局)";
-            let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history: [...history], predictionHistory: [...predictionHistory], hitCount, totalCards, cardHistory: [...cardHistory], deckCount: {...deckCount}, aiWeights: {...aiWeights} } };
+            let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history: [...history], predictionHistory: [...predictionHistory], hitCount, totalCards, cardHistory: [...cardHistory], deckCount: {...deckCount}, aiBrain: {...aiBrain} } };
             archives.unshift(newArchive); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
         }
 
@@ -436,9 +436,11 @@
                 confirmResetAll = true; btn.innerText = "确认彻底重置?"; btn.style.background = "#ff4444";
                 setTimeout(() => { confirmResetAll = false; btn.innerText = "彻底重置"; btn.style.background = "#331111"; }, 3000);
             } else {
-                history = []; predictionHistory = []; hitCount = 0; totalCards = 416; cardHistory = []; consecutiveErrors = 0;
+                history = []; predictionHistory = []; hitCount = 0; totalCards = 416; cardHistory = [];
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
+                // 彻底重置 AI 记忆
+                aiBrain = { "顺势跟龙": 10, "抓断龙": 10, "单跳反打": 10, "双跳反打": 10, "算牌偏庄": 10, "算牌偏闲": 10 };
+                
                 confirmResetAll = false; btn.innerText = "彻底重置"; btn.style.background = "#331111";
                 saveData(); 
                 calculateNextPrediction();
@@ -446,37 +448,33 @@
             }
         }
 
-        // 记录结果，更新下一局预测
         function recordResult(type) {
             if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
             
-            // 结算上一局的命中
             predictionHistory.push(currentPrediction);
             let isHit = false;
             if (currentPrediction === "庄" && (type === 'B' || type === 'BP')) isHit = true;
             else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
             else if (currentPrediction === "观望") { isHit = true; }
 
-            if (isHit) {
-                if (currentPrediction !== "观望") hitCount++; 
-                if (currentStrategy) aiWeights[currentStrategy] += 2; 
-                consecutiveErrors = 0; 
-            } else {
-                if (currentStrategy) aiWeights[currentStrategy] -= 2; 
-                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1;
-                consecutiveErrors++; 
+            // === AI 核心学习反馈 ===
+            if (currentStrategy && currentPrediction !== "观望") {
+                if (isHit) {
+                    hitCount++; 
+                    aiBrain[currentStrategy] += 2; // 赢了，这个策略涨经验
+                } else {
+                    aiBrain[currentStrategy] -= 2; // 输了，这个策略扣分
+                    if (aiBrain[currentStrategy] < 1) aiBrain[currentStrategy] = 1;
+                }
             }
 
             history.push(type); 
-            
-            // 重新预测下一局
             calculateNextPrediction();
-
             saveData(); 
             renderUI();
             
             if(history.length === MAX_ROUNDS) {
-                setTimeout(() => { alert("本靴 66 局已满！系统已锁定，请点击下方【换靴清空】开始下一靴。AI 已经记住本靴经验！"); }, 300);
+                setTimeout(() => { alert("本靴 66 局已满！系统已锁定，请点击下方【换靴清空】开始下一靴。AI 大脑已自动保存。"); }, 300);
             }
         }
 
@@ -489,21 +487,15 @@
             else if (currentPrediction === "闲" && type === 'PP') isHit = true;
             else if (currentPrediction === "观望") { isHit = true; }
 
-            if (isHit) {
-                if (currentPrediction !== "观望") hitCount++;
-                if (currentStrategy) aiWeights[currentStrategy] += 2;
-                consecutiveErrors = 0;
-            } else {
-                if (currentStrategy) aiWeights[currentStrategy] -= 2;
-                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1;
-                consecutiveErrors++;
+            if (currentStrategy && currentPrediction !== "观望") {
+                if (isHit) { hitCount++; aiBrain[currentStrategy] += 2; } 
+                else { aiBrain[currentStrategy] -= 2; if (aiBrain[currentStrategy] < 1) aiBrain[currentStrategy] = 1; }
             }
 
             if (type === 'BP') { history.push('B'); history.push('BP'); } 
             else if (type === 'PP') { history.push('P'); history.push('PP'); }
             
-            calculateNextPrediction(); // 重新预测
-            
+            calculateNextPrediction();
             saveData(); renderUI();
         }
 
@@ -515,14 +507,12 @@
                 else if (removedPred === "闲" && (removedResult === 'P' || removedResult === 'PP')) hitCount--;
                 else if (removedPred === "和" && removedResult === 'T') hitCount--;
                 if (hitCount < 0) hitCount = 0;
-                if (consecutiveErrors > 0) consecutiveErrors--; 
                 
-                calculateNextPrediction(); // 回退后重新预测
+                calculateNextPrediction();
                 saveData(); renderUI(); 
             }
         }
 
-        // 录入牌：只刷新UI，不改变锁定预测！
         function inputCard(val) {
             if (history.length >= MAX_ROUNDS) return;
             if (totalCards <= 0) return;
@@ -552,7 +542,6 @@
             }
         }
 
-        // 这个函数只负责绘制UI，不负责计算预测
         function renderUI() {
             let b=0, p=0, t=0;
             history.forEach(item => {
@@ -581,7 +570,6 @@
                 document.getElementById('btn-bp').classList.remove('disabled');
                 document.getElementById('btn-pp').classList.remove('disabled');
                 
-                // 显示锁定的预测
                 let typeEl = document.getElementById('pred-type');
                 typeEl.innerText = currentPrediction;
                 typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : 'pred-o');
@@ -591,7 +579,11 @@
                 if (currentPrediction === "观望") {
                     statusEl.innerText = `不出手`; statusEl.style.color = "#888888"; statusEl.style.borderColor = "#888888";
                 } else {
-                    statusEl.innerText = `高置信`; statusEl.style.color = "#ffd700"; statusEl.style.borderColor = "#ffd700"; 
+                    // 显示当前主导策略的 AI 分数，让你看到它的“自信度”
+                    let currentScore = aiBrain[currentStrategy] || 10;
+                    statusEl.innerText = `AI分值:${currentScore}`; 
+                    statusEl.style.color = currentScore >= 15 ? "#ffd700" : "#00ffff"; 
+                    statusEl.style.borderColor = currentScore >= 15 ? "#ffd700" : "#00ffff"; 
                 }
             }
 
@@ -644,35 +636,23 @@
             renderRoads(); renderPlayedArea(); 
         }
 
-        // 只有调用这个函数才会更新 currentPrediction
+        // === 核心预测算法（V8.7 策略加权投票） ===
         function calculateNextPrediction() {
             if (history.length >= MAX_ROUNDS) return;
 
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
             
-            if (consecutiveErrors >= 2) {
-                currentPrediction = "观望";
-                currentStrategy = "连错防守";
-                return;
-            }
+            // 记录本次可能触发的策略
+            let activeStrategies = []; 
 
-            let votesB = 0, votesP = 0, strategyUsed = "路算结合";
-            
+            // 1. 算牌分析
             let mathB = parseFloat(document.getElementById('prob-b').innerText);
             let mathP = parseFloat(document.getElementById('prob-p').innerText);
-            let probDiff = mathB - mathP;
 
-            let penaltyB = 1.0; 
-            if (currentCommMode === 'standard') penaltyB = 0.95; 
-            if (currentCommMode === 'no6') penaltyB = 0.85;      
-            if (currentCommMode === 'no7') penaltyB = 0.90;      
-            if (currentCommMode === 'super') penaltyB = 0.85;    
+            if (mathB - mathP >= 1.5) { activeStrategies.push({ pred: "庄", name: "算牌偏庄" }); }
+            if (mathP - mathB >= 1.5) { activeStrategies.push({ pred: "闲", name: "算牌偏闲" }); }
 
-            // 1. 算牌倾向
-            if (probDiff > 2.0) votesB += 1.2 * penaltyB;
-            else if (probDiff < -2.0) votesP += 1.2;
-
-            // 2. 路单趋势
+            // 2. 路单分析
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
@@ -680,36 +660,68 @@
                 let streak = 1;
                 for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
 
+                // 长龙/短龙
                 if (last === prev && prev === prev2) {
-                    if (streak === 3) { if(last === 'B') votesB += 1.5 * penaltyB; else votesP += 1.5; } 
-                    else if (streak >= 4) { if(last === 'B') votesP += 1.5; else votesB += 1.5 * penaltyB; }
+                    if (streak >= 3 && streak <= 4) {
+                        activeStrategies.push({ pred: last === 'B' ? "庄" : "闲", name: "顺势跟龙" });
+                    } else if (streak >= 5) {
+                        activeStrategies.push({ pred: last === 'B' ? "闲" : "庄", name: "抓断龙" });
+                    }
                 }
+                // 单跳
                 else if (last !== prev && prev !== prev2 && last === prev2) {
-                    if(last === 'B') votesP += 1.2; else votesB += 1.2 * penaltyB;
+                    activeStrategies.push({ pred: last === 'B' ? "闲" : "庄", name: "单跳反打" });
                 } 
+                // 双跳
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
-                        if(last === 'B') votesP += 1.2; else votesB += 1.2 * penaltyB;
+                        activeStrategies.push({ pred: last === 'B' ? "闲" : "庄", name: "双跳反打" });
                     }
                 }
             }
 
-            if (Math.abs(votesB - votesP) < 0.8) { votesB = 0; votesP = 0; }
-
-            let pred = "观望";
-            if (votesB >= 1.2 && votesB > votesP) { pred = "庄"; strategyUsed = "路算共振(庄)"; } 
-            else if (votesP >= 1.2 && votesP > votesB) { pred = "闲"; strategyUsed = "路算共振(闲)"; }
-
-            if (pred !== "观望") {
-                if (pred === lastPrediction) {
-                    consecutiveSamePred++;
-                    if (consecutiveSamePred >= 4) { pred = "观望"; strategyUsed = "连续同向防守"; consecutiveSamePred = 0; }
-                } else { consecutiveSamePred = 1; lastPrediction = pred; }
+            // 如果没有任何策略触发（比如开局前两把），强制靠概率保底
+            if (activeStrategies.length === 0) {
+                activeStrategies.push({ pred: mathB > mathP ? "庄" : "闲", name: "算牌偏庄" }); // 随便给个保底
             }
 
+            // 3. 动态加权投票
+            let votesB = 0, votesP = 0;
+            let bestStrategyName = "";
+            let highestStrategyWeight = -1;
+
+            activeStrategies.forEach(stg => {
+                let weight = aiBrain[stg.name] || 10;
+                
+                if (stg.pred === "庄") votesB += weight;
+                if (stg.pred === "闲") votesP += weight;
+
+                // 记录主导策略（投票权重最大的那个）
+                if (weight > highestStrategyWeight) {
+                    highestStrategyWeight = weight;
+                    bestStrategyName = stg.name;
+                }
+            });
+
+            // 根据打水机制削弱庄
+            let penaltyB = 1.0; 
+            if (currentCommMode === 'standard') penaltyB = 0.95; 
+            if (currentCommMode === 'no6') penaltyB = 0.85;      
+            if (currentCommMode === 'no7') penaltyB = 0.90;      
+            if (currentCommMode === 'super') penaltyB = 0.85;    
+            votesB = votesB * penaltyB;
+
+            // 判定胜负
+            let pred = "观望";
+            if (votesB > votesP) pred = "庄";
+            else if (votesP > votesB) pred = "闲";
+            else if (votesB === votesP) pred = "观望"; 
+
+            // 记录预测历史
             currentPrediction = pred;
-            currentStrategy = strategyUsed;
+            // 只有不观望的时候，才记录主导策略，用于结算得分
+            currentStrategy = (pred !== "观望") ? bestStrategyName : ""; 
         }
 
         function renderRoads() {
@@ -803,7 +815,7 @@
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let now = new Date();
             let name = "牌靴 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0');
-            let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights } };
+            let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiBrain } };
             archives.unshift(newArchive); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
             renderArchiveList();
             let btn = document.getElementById('btn-save-archive');
@@ -829,8 +841,8 @@
                 hitCount = target.data.hitCount || 0; totalCards = target.data.totalCards || 416;
                 cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || []));
                 deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
-                aiWeights = JSON.parse(JSON.stringify(target.data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 }));
-                calculateNextPrediction(); // 恢复后重新算一次锁定预测
+                aiBrain = JSON.parse(JSON.stringify(target.data.aiBrain || { "顺势跟龙": 10, "抓断龙": 10, "单跳反打": 10, "双跳反打": 10, "算牌偏庄": 10, "算牌偏闲": 10 }));
+                calculateNextPrediction(); 
                 saveData(); renderUI(); closeArchive();
             }
         }
