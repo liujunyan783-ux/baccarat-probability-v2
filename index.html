@@ -8,7 +8,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body { background-color: #111; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
-        /* 顶部信息区 */
         .header { padding: 2px; border-bottom: 1px solid #333; text-align: center; background: #0a0a0a;}
         .title { font-size: 14px; font-weight: bold; }
         .version { font-size: 10px; color: #ff4444; }
@@ -21,7 +20,6 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
-        /* 预测提示框 */
         .prediction-box { 
             margin: 2px; padding: 6px; text-align: center; border-radius: 4px; font-size: 14px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
@@ -47,7 +45,6 @@
         .deck-label { font-size: 11px; color: #888; margin-bottom: 2px;}
         .deck-val { font-size: 13px; font-weight: bold; color: #d4af37; }
 
-        /* 路单区 */
         .road-container { padding: 2px; background: #0a0a0a; flex: none; display: flex; flex-direction: column; gap: 2px;}
         .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 105px; overflow: hidden; width: 100%;}
         .road-title { 
@@ -79,7 +76,6 @@
         .cell.PP { color: #4444ff; } .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
         .cell.empty::before { display: none; }
         
-        /* 预测路单样式 */
         .cell.PRED_B { color: #ff8888; } .cell.PRED_B::before { border-color: #ff8888; border-style: dashed; }
         .cell.PRED_P { color: #8888ff; } .cell.PRED_P::before { border-color: #8888ff; border-style: dashed; }
         .cell.PRED_观望 { color: #ffd700; } .cell.PRED_观望::before { border-color: #ffd700; border-style: dotted; }
@@ -95,7 +91,7 @@
             padding: 1px 8px; border-radius: 10px; border: 1px solid #555; flex-shrink: 0;
         }
 
-        /* 底部大按钮 */
+        /* 底部操作区 */
         .footer { background: #222; padding: 6px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
         
         .input-area { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -105,9 +101,10 @@
         .btn-clear { background: #551111; color: #ff4444; border-color: #882222; }
         
         .reset-row { display: flex; gap: 4px; margin-bottom: 6px; }
-        .btn-reset { flex: 1; padding: 8px 0; border-radius: 6px; border: 1px solid #d4af37; font-size: 14px; background: #332b11; color: #d4af37; font-weight: bold; transition: all 0.3s;}
+        .btn-reset { flex: 1; padding: 8px 0; border-radius: 6px; border: 1px solid #d4af37; font-size: 13px; background: #332b11; color: #d4af37; font-weight: bold; transition: all 0.3s;}
         .btn-reset:active { background: #555; }
         .btn-reset-all { border-color: #ff4444; color: #ff4444; background: #331111; }
+        .btn-burn { border-color: #00ffff; color: #00ffff; background: #113333; }
 
         .pair-row { display: flex; gap: 4px; margin-bottom: 6px; }
         .btn-pair { flex: 1; padding: 10px 0; border-radius: 6px; border: 1px solid #555; font-size: 15px; background: transparent; color: #fff; font-weight: bold;}
@@ -144,12 +141,16 @@
         .modal-footer { padding: 10px; border-top: 1px solid #333; text-align: center; }
         .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 12px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 15px;}
         
+        /* 削牌弹窗按键 */
+        .burn-keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;}
+        .burn-btn { padding: 15px 0; background: #333; border: 1px solid #555; border-radius: 6px; color: #fff; font-size: 16px; font-weight: bold;}
+
         ::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(提前预判版 V6.8)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(削牌开局版 V6.9)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -207,6 +208,7 @@
 
         <div class="reset-row">
             <button class="btn-reset" onclick="openArchive()">数据档案</button>
+            <button class="btn-reset btn-burn" onclick="openBurnModal()">开局削牌</button>
             <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">清空路单</button>
             <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">重置牌靴</button>
         </div>
@@ -224,6 +226,35 @@
         </div>
     </div>
 
+    <!-- 削牌弹窗 -->
+    <div class="modal-overlay" id="burn-modal">
+        <div class="modal-content" style="max-height: 60%;">
+            <div class="modal-header">
+                <div class="modal-title">请选择翻出的明牌点数</div>
+                <button class="btn-close" onclick="closeBurnModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p style="color:#888; font-size:12px; margin-bottom:10px; line-height: 1.5;">
+                    规则：系统将扣除 1 张该点数的明牌，并直接扣除对应数量的暗牌（暗牌不扣具体点数，只扣总牌数）。<br>
+                    例如：翻出 8，系统扣除总牌数 9 张，且 8 点牌池减 1。
+                </p>
+                <div class="burn-keypad">
+                    <button class="burn-btn" onclick="burnCards(1)">A</button>
+                    <button class="burn-btn" onclick="burnCards(2)">2</button>
+                    <button class="burn-btn" onclick="burnCards(3)">3</button>
+                    <button class="burn-btn" onclick="burnCards(4)">4</button>
+                    <button class="burn-btn" onclick="burnCards(5)">5</button>
+                    <button class="burn-btn" onclick="burnCards(6)">6</button>
+                    <button class="burn-btn" onclick="burnCards(7)">7</button>
+                    <button class="burn-btn" onclick="burnCards(8)">8</button>
+                    <button class="burn-btn" onclick="burnCards(9)">9</button>
+                    <button class="burn-btn" onclick="burnCards(0)">10/公</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据档案弹窗 -->
     <div class="modal-overlay" id="archive-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -299,6 +330,40 @@
             }
         }
 
+        // --- 削牌逻辑 ---
+        function openBurnModal() {
+            document.getElementById('burn-modal').style.display = 'flex';
+        }
+        function closeBurnModal() {
+            document.getElementById('burn-modal').style.display = 'none';
+        }
+        function burnCards(val) {
+            // val 是明牌点数：1代表A，0代表10/公
+            let numToBurn = val === 0 ? 10 : val; // 暗牌数量，如果是公就是10张
+            
+            // 扣除总牌数：1张明牌 + 暗牌数量
+            let totalToDeduct = 1 + numToBurn;
+            
+            if (totalCards < totalToDeduct) {
+                alert("剩余牌数不足以削牌！");
+                return;
+            }
+
+            // 扣除明牌数量
+            deckCount[val] -= 1;
+            // 扣除总牌数
+            totalCards -= totalToDeduct;
+
+            // 记录到流水
+            cardHistory.push("削" + numToBurn);
+            
+            saveData();
+            updateUI();
+            closeBurnModal();
+            alert(`已削牌：明牌${val===0?'10':val}，暗牌${numToBurn}张。共扣除 ${totalToDeduct} 张牌。`);
+        }
+
+        // --- 重置功能 ---
         function resetRoad() {
             let btn = document.getElementById('btn-reset-road');
             if (!confirmResetRoad) {
@@ -330,6 +395,7 @@
             }
         }
 
+        // --- 核心逻辑 ---
         function recordResult(type) {
             predictionHistory.push(currentPrediction);
             let isHit = false;
@@ -379,7 +445,13 @@
         function undoCard() {
             if (cardHistory.length > 0) {
                 let val = cardHistory.pop();
-                totalCards++; deckCount[val]++;
+                // 如果是削牌记录，直接跳过（不影响具体点数）
+                if (typeof val === 'string' && val.includes('削')) {
+                    let numToBurn = parseInt(val.replace('削', '')) || 10;
+                    totalCards += (1 + numToBurn);
+                } else {
+                    totalCards++; deckCount[val]++;
+                }
                 saveData(); updateUI();
             }
         }
@@ -488,7 +560,6 @@
             currentStrategy = bestPrediction.strategy;
 
             let typeEl = document.getElementById('pred-type');
-            // 顶部文字显示保持庄/闲/观望
             typeEl.innerText = currentPrediction;
             typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : 'pred-o');
             
@@ -519,11 +590,7 @@
         }
 
         function renderRoads() {
-            // 实际路单
             renderRoad(document.getElementById('bead-plate'), history);
-            
-            // 预测路单（注意：这里我们需要把【当前的预测】也画上去，让它提前出现）
-            // 我们复制一份历史预测数组，把当前预测加进末尾，为了渲染使用，不破坏原数组
             let displayPredictionHistory = [...predictionHistory, currentPrediction];
             renderRoad(document.getElementById('pred-plate'), displayPredictionHistory);
         }
@@ -546,7 +613,7 @@
                         else if (type === 'PP') { text = '闲'; styleClass = 'PP'; }
                         else if (type === '庄') { text = '庄'; styleClass = 'PRED_B'; }
                         else if (type === '闲') { text = '闲'; styleClass = 'PRED_P'; }
-                        else if (type === '观望') { text = '?'; styleClass = 'PRED_观望'; } // 将“观”字换成问号
+                        else if (type === '观望') { text = '?'; styleClass = 'PRED_观望'; } 
                         
                         cell.innerHTML = `<span>${text}</span>`;
                         if (styleClass) cell.classList.add(styleClass);
@@ -562,7 +629,13 @@
             let recentCards = cardHistory.slice(-20);
             recentCards.forEach(val => {
                 let span = document.createElement('span'); span.className = 'played-card';
-                span.innerText = val === 0 ? '10' : (val === 1 ? 'A' : val);
+                if (typeof val === 'string' && val.includes('削')) {
+                    span.style.color = "#ff4444";
+                    span.style.borderColor = "#ff4444";
+                    span.innerText = val;
+                } else {
+                    span.innerText = val === 0 ? '10' : (val === 1 ? 'A' : val);
+                }
                 area.appendChild(span);
             });
             area.scrollLeft = area.scrollWidth;
