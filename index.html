@@ -27,15 +27,12 @@
         .pred-b { color: #ff4444; font-weight: bold; font-size: 14px; }
         .pred-p { color: #4444ff; font-weight: bold; font-size: 14px; }
         .pred-reason { color: #888; font-size: 11px; }
-        
-        /* AI 学习状态小字 */
         .ai-status { font-size: 9px; color: #00ffff; margin-left: 5px; border: 1px solid #00ffff; padding: 0 2px; border-radius: 2px;}
 
         .stats-panel { display: flex; background: #222; padding: 2px; border-bottom: 1px solid #333; font-size: 10px; color: #ccc;}
         .stat-item { flex: 1; text-align: center; border-right: 1px solid #444; }
         .stat-item:last-child { border: none; }
         .stat-val { font-weight: bold; color: #d4af37; }
-        .stat-cards { color: #00ffff; }
         .stat-accuracy { color: #ff9900; }
 
         .deck-panel {
@@ -165,7 +162,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(AI学习版 V6.4)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(机器学习版 V6.5)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -199,7 +196,6 @@
 
     <div class="deck-panel" id="deck-panel"></div>
 
-    <!-- 实际与预测双路单 -->
     <div class="road-container">
         <div class="road-box">
             <div class="road-title" style="color:#d4af37;">实际珠盘</div>
@@ -268,14 +264,16 @@
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
         let currentPrediction = "观望";
-        let currentStrategy = ""; // 记录本次用了什么策略
+        let currentStrategy = ""; 
 
-        // AI 核心：策略权重字典 (初始都是 10 分)
+        // AI 核心权重字典
         let aiWeights = {
             "顺势跟龙": 10,
             "单跳规律": 10,
             "双跳规律": 10,
-            "算牌倾向": 10
+            "算牌倾向": 10,
+            "三路共振": 10,
+            "状态转移": 10
         };
 
         window.onload = function() { 
@@ -310,13 +308,23 @@
                     totalCards = data.totalCards !== undefined ? data.totalCards : 416;
                     cardHistory = data.cardHistory || [];
                     deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                    aiWeights = data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10 };
+                    
+                    // 兼容旧版本的数据
+                    let defWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
+                    if (data.aiWeights) {
+                        for (let key in defWeights) {
+                            if (data.aiWeights[key] === undefined) data.aiWeights[key] = 10;
+                        }
+                        aiWeights = data.aiWeights;
+                    } else {
+                        aiWeights = defWeights;
+                    }
+
                 } catch(e) { console.log("加载数据失败"); }
             }
         }
 
         function recordResult(type) {
-            // AI 学习过程：判断是否命中
             predictionHistory.push(currentPrediction);
             let isHit = false;
             
@@ -326,10 +334,10 @@
 
             if (isHit) {
                 hitCount++;
-                if (currentStrategy) aiWeights[currentStrategy] += 2; // 奖励 2 分
+                if (currentStrategy) aiWeights[currentStrategy] += 2; 
             } else {
-                if (currentStrategy) aiWeights[currentStrategy] -= 1; // 惩罚 1 分
-                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1; // 最低保底 1 分
+                if (currentStrategy) aiWeights[currentStrategy] -= 1; 
+                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1; 
             }
 
             history.push(type);
@@ -432,44 +440,99 @@
             renderPlayedArea(); 
         }
 
-        // AI 预测核心逻辑
+        // 极强 AI 算法池
         function calculatePrediction(mathB, mathP) {
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
-            
-            let possiblePredictions = []; // 收集所有可能得预测和对应策略
+            let possiblePredictions = []; 
 
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
                 let prev2 = cleanHistory[cleanHistory.length - 3];
 
-                // 检查长龙
+                // 策略 1 & 2 & 3: 基础路单
                 if (last === prev && prev === prev2) {
                     possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "顺势跟龙" });
-                } 
-                // 检查单跳
-                else if (last !== prev && prev !== prev2 && last === prev2) {
+                } else if (last !== prev && prev !== prev2 && last === prev2) {
                     possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "单跳规律" });
-                } 
-                // 检查双跳
-                else if (cleanHistory.length >= 4) {
+                } else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
                         possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "双跳规律" });
                     }
                 }
+
+                // 策略 4: 马尔可夫状态转移概率
+                // 统计当前连庄/连闲的状态，历史上出现这种状态后，下一把开什么
+                let currentStreak = 1;
+                let checkType = last;
+                for (let i = cleanHistory.length - 2; i >= 0; i--) {
+                    if (cleanHistory[i] === checkType) currentStreak++;
+                    else break;
+                }
+                
+                let bTrans = 0, pTrans = 0;
+                let tempStreak = 1;
+                for (let i = 1; i < cleanHistory.length; i++) {
+                    if (cleanHistory[i] === cleanHistory[i-1]) tempStreak++;
+                    else {
+                        if (tempStreak === currentStreak) {
+                            if (cleanHistory[i] === 'B') bTrans++;
+                            else pTrans++;
+                        }
+                        tempStreak = 1;
+                    }
+                }
+                if (tempStreak === currentStreak && cleanHistory.length > currentStreak) {
+                    // 这里只统计到了历史，如果历史统计准确率较高，则给出推荐
+                    let totalTrans = bTrans + pTrans;
+                    if (totalTrans >= 2) {
+                        if (bTrans > pTrans) possiblePredictions.push({ type: '庄', strategy: "状态转移" });
+                        else if (pTrans > bTrans) possiblePredictions.push({ type: '闲', strategy: "状态转移" });
+                    }
+                }
+
+                // 策略 5: 三路共振（大眼仔、小路、曱甴路）
+                let bigRoadGrid = generateBigRoadGrid();
+                const getLastPoint = (startCol, startRow) => {
+                    let c = bigRoadGrid.length - 1;
+                    while(c >= startCol) {
+                        for(let r = 5; r >= startRow; r--) {
+                            if(bigRoadGrid[c] && bigRoadGrid[c][r]) {
+                                let above = (bigRoadGrid[c] && bigRoadGrid[c][r-1]) ? true : false;
+                                let left  = (bigRoadGrid[c-1] && bigRoadGrid[c-1][r]) ? true : false;
+                                return above === left ? 'R' : 'B';
+                            }
+                        }
+                        c--;
+                    }
+                    return null;
+                };
+                let p1 = getLastPoint(2, 1), p2 = getLastPoint(3, 2), p3 = getLastPoint(4, 3);
+                let redCount = (p1==='R'?1:0) + (p2==='R'?1:0) + (p3==='R'?1:0);
+                let blueCount = (p1==='B'?1:0) + (p2==='B'?1:0) + (p3==='B'?1:0);
+                
+                if (redCount >= 2) {
+                    // 多红齐整，顺势跟龙或者跟上一把
+                    possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "三路共振" });
+                } else if (blueCount >= 2) {
+                    // 多蓝不齐，易爆冷跳
+                    possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "三路共振" });
+                }
             }
             
-            // 算牌倾向永远作为备选
+            // 策略 6: 算牌倾向（永远存在）
             possiblePredictions.push({ type: mathB > mathP ? "庄" : "闲", strategy: "算牌倾向" });
 
-            // AI 评分决策：如果有多个策略给出推荐，选择当前权重最高的策略
+            // AI 智能决策：选择权重最高的推荐
             let bestPrediction = possiblePredictions[0];
             let highestWeight = -1;
 
             for (let i = 0; i < possiblePredictions.length; i++) {
                 let p = possiblePredictions[i];
                 let weight = aiWeights[p.strategy];
+                
+                // 如果出现同分情况，优先采纳更加“智能”的策略
                 if (weight > highestWeight) {
                     highestWeight = weight;
                     bestPrediction = p;
@@ -483,18 +546,55 @@
             typeEl.innerText = currentPrediction;
             typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : '');
             
-            // 显示当前使用了什么策略以及该策略的信誉分
             document.getElementById('pred-reason').innerText = `(${currentStrategy})`;
-            document.getElementById('ai-status').innerText = `AI权重: ${highestWeight}`;
             
-            // AI 权重可视化颜色
+            let statusEl = document.getElementById('ai-status');
+            statusEl.innerText = `AI权重: ${highestWeight}`;
+            
+            // 权重越高，颜色越亮，代表 AI 越自信
             if (highestWeight >= 15) {
-                document.getElementById('ai-status').style.color = "#ffd700"; // 金色高置信度
+                statusEl.style.color = "#ffd700"; 
+                statusEl.style.borderColor = "#ffd700";
             } else if (highestWeight >= 10) {
-                document.getElementById('ai-status').style.color = "#00ffff"; // 蓝色普通
+                statusEl.style.color = "#00ffff"; 
+                statusEl.style.borderColor = "#00ffff";
             } else {
-                document.getElementById('ai-status').style.color = "#888888"; // 灰色低置信度
+                statusEl.style.color = "#888888"; 
+                statusEl.style.borderColor = "#888888";
             }
+        }
+
+        // 生成大路用于后台计算（不渲染）
+        function generateBigRoadGrid() {
+            let bigRoadGrid = []; 
+            let currentCol = 0;
+            let currentRow = 0;
+            let lastType = null;
+
+            history.forEach(type => {
+                if (type === 'T') return; 
+                let baseType = (type === 'BP') ? 'B' : ((type === 'PP') ? 'P' : type);
+
+                if (lastType === null) {
+                    bigRoadGrid[currentCol] = [];
+                    bigRoadGrid[currentCol][currentRow] = type;
+                    lastType = baseType;
+                } else if (baseType === lastType) {
+                    currentCol++;
+                    if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = [];
+                    bigRoadGrid[currentCol][currentRow] = type;
+                } else {
+                    currentRow++;
+                    if (currentRow >= 6) { 
+                        currentRow = 0;
+                        currentCol++;
+                    }
+                    if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = [];
+                    bigRoadGrid[currentCol][currentRow] = type;
+                    lastType = baseType;
+                }
+            });
+            return bigRoadGrid;
         }
 
         function renderRoads() {
@@ -617,7 +717,7 @@
                 totalCards = target.data.totalCards || 416;
                 cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || []));
                 deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
-                aiWeights = JSON.parse(JSON.stringify(target.data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10 }));
+                aiWeights = JSON.parse(JSON.stringify(target.data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 }));
                 saveData();
                 updateUI();
                 closeArchive();
