@@ -125,6 +125,9 @@
         .btn-player { background-color: #0000cc; flex: 1.5; }
         .btn-tie { background-color: #008800; }
         .btn-undo { background-color: #e6b800; color: #000;}
+        
+        /* 达到66局后按钮变灰 */
+        .btn-act.disabled, .btn-pair.disabled { opacity: 0.3; pointer-events: none; }
 
         /* 弹窗 */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;}
@@ -156,7 +159,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(路算融合版 V7.5)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(周期记忆版 V8.0)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -171,8 +174,9 @@
         <span class="ai-status" id="ai-status">AI分析中</span>
     </div>
 
+    <!-- 统计栏，局数限制 66 -->
     <div class="stats-panel">
-        <div class="stat-item">局数<br><span class="stat-val" id="stat-total">0</span></div>
+        <div class="stat-item">局数<br><span class="stat-val" id="stat-total" style="color:#ffd700;">0 / 66</span></div>
         <div class="stat-item">庄<br><span class="stat-val" id="stat-b">0</span></div>
         <div class="stat-item">闲<br><span class="stat-val" id="stat-p">0</span></div>
         <div class="stat-item">和<br><span class="stat-val" id="stat-t">0</span></div>
@@ -216,19 +220,20 @@
         <div class="reset-row">
             <button class="btn-reset" onclick="openArchive()">数据档案</button>
             <button class="btn-reset btn-burn" onclick="openBurnModal()">开局削牌</button>
-            <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">清空路单</button>
-            <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">重置牌靴</button>
+            <!-- 改成换靴，保留 AI 记忆 -->
+            <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">换靴清空(留AI)</button>
+            <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">彻底重置</button>
         </div>
 
         <div class="pair-row">
-            <button class="btn-pair bp" onclick="recordPair('BP')">庄对</button>
-            <button class="btn-pair pp" onclick="recordPair('PP')">闲对</button>
+            <button class="btn-pair bp" id="btn-bp" onclick="recordPair('BP')">庄对</button>
+            <button class="btn-pair pp" id="btn-pp" onclick="recordPair('PP')">闲对</button>
         </div>
 
         <div class="action-row">
-            <button class="btn-act btn-banker" onclick="recordResult('B')">庄</button>
-            <button class="btn-act btn-player" onclick="recordResult('P')">闲</button>
-            <button class="btn-act btn-tie" onclick="recordResult('T')">和</button>
+            <button class="btn-act btn-banker" id="btn-b" onclick="recordResult('B')">庄</button>
+            <button class="btn-act btn-player" id="btn-p" onclick="recordResult('P')">闲</button>
+            <button class="btn-act btn-tie" id="btn-t" onclick="recordResult('T')">和</button>
             <button class="btn-act btn-undo" onclick="undo()">回退</button>
         </div>
     </div>
@@ -289,6 +294,8 @@
     </div>
 
     <script>
+        const MAX_ROUNDS = 66; // 设定每靴局数
+
         let history = [];
         let predictionHistory = []; 
         let hitCount = 0; 
@@ -301,6 +308,7 @@
         
         let consecutiveErrors = 0;
 
+        // AI权重会被永久保存在本地，换靴不清空
         let aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
 
         let confirmResetRoad = false;
@@ -346,10 +354,14 @@
         }
 
         // --- 削牌逻辑 ---
-        function openBurnModal() { document.getElementById('burn-modal').style.display = 'flex'; }
+        function openBurnModal() { 
+            if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
+            document.getElementById('burn-modal').style.display = 'flex'; 
+        }
         function closeBurnModal() { document.getElementById('burn-modal').style.display = 'none'; }
 
         function burnCards(val) {
+            if (history.length >= MAX_ROUNDS) return;
             let numToBurn = 0; let targetDeckIndex = 0; let displayName = "";
 
             if (val === 1) { numToBurn = 1; targetDeckIndex = 1; displayName = 'A'; }
@@ -373,34 +385,41 @@
         }
 
         // --- 重置功能 ---
+        // 换靴：清空牌局记录和牌池，但【保留 AI 权重记忆】
         function resetRoad() {
             let btn = document.getElementById('btn-reset-road');
             if (!confirmResetRoad) {
-                confirmResetRoad = true; btn.innerText = "确认清空?"; btn.style.background = "#ff4444";
-                setTimeout(() => { confirmResetRoad = false; btn.innerText = "清空路单"; btn.style.background = "#332b11"; }, 3000);
+                confirmResetRoad = true; btn.innerText = "确认换靴?"; btn.style.background = "#ff4444";
+                setTimeout(() => { confirmResetRoad = false; btn.innerText = "换靴清空(留AI)"; btn.style.background = "#332b11"; }, 3000);
             } else {
                 history = []; predictionHistory = []; hitCount = 0; consecutiveErrors = 0;
-                confirmResetRoad = false; btn.innerText = "清空路单"; btn.style.background = "#332b11";
+                totalCards = 416; cardHistory = []; 
+                deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
+                
+                confirmResetRoad = false; btn.innerText = "换靴清空(留AI)"; btn.style.background = "#332b11";
                 saveData(); updateUI();
             }
         }
 
+        // 彻底重置：清空所有记录，且清空 AI 的学习记忆
         function resetAll() {
             let btn = document.getElementById('btn-reset-all');
             if (!confirmResetAll) {
-                confirmResetAll = true; btn.innerText = "确认重置?"; btn.style.background = "#ff4444";
-                setTimeout(() => { confirmResetAll = false; btn.innerText = "重置牌靴"; btn.style.background = "#331111"; }, 3000);
+                confirmResetAll = true; btn.innerText = "确认彻底重置?"; btn.style.background = "#ff4444";
+                setTimeout(() => { confirmResetAll = false; btn.innerText = "彻底重置"; btn.style.background = "#331111"; }, 3000);
             } else {
                 history = []; predictionHistory = []; hitCount = 0; totalCards = 416; cardHistory = []; consecutiveErrors = 0;
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                 aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
-                confirmResetAll = false; btn.innerText = "重置牌靴"; btn.style.background = "#331111";
+                confirmResetAll = false; btn.innerText = "彻底重置"; btn.style.background = "#331111";
                 saveData(); updateUI();
             }
         }
 
         // --- 核心逻辑 ---
         function recordResult(type) {
+            if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
+
             predictionHistory.push(currentPrediction);
             let isHit = false;
             if (currentPrediction === "庄" && (type === 'B' || type === 'BP')) isHit = true;
@@ -418,9 +437,15 @@
             }
 
             history.push(type); saveData(); updateUI();
+            
+            if(history.length === MAX_ROUNDS) {
+                setTimeout(() => { alert("本靴 66 局已满！系统已锁定，请点击下方【换靴清空】开始下一靴。AI 已经记住本靴经验！"); }, 300);
+            }
         }
 
         function recordPair(type) {
+            if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
+
             predictionHistory.push(currentPrediction);
             let isHit = false;
             if (currentPrediction === "庄" && type === 'BP') isHit = true;
@@ -456,6 +481,7 @@
         }
 
         function inputCard(val) {
+            if (history.length >= MAX_ROUNDS) return;
             if (totalCards <= 0) return;
             totalCards--; deckCount[val]--; cardHistory.push(val);
             saveData(); updateUI();
@@ -467,7 +493,6 @@
                 if (typeof val === 'string' && val.includes('削')) {
                     let strVal = val.replace('削', '');
                     let numToBurn = 10; let targetDeckIndex = 0;
-
                     if (strVal === 'A') { numToBurn = 1; targetDeckIndex = 1; }
                     else if (strVal === '10') { numToBurn = 10; targetDeckIndex = 0; }
                     else if (strVal === 'J') { numToBurn = 11; targetDeckIndex = 0; }
@@ -491,11 +516,34 @@
                 if(item === 'P' || item === 'PP') p++;
                 if(item === 'T') t++;
             });
-            document.getElementById('stat-total').innerText = history.length;
+            
+            // 局数显示为 x / 66
+            document.getElementById('stat-total').innerText = history.length + " / " + MAX_ROUNDS;
+            
+            // 达到66局锁定按钮
+            if (history.length >= MAX_ROUNDS) {
+                document.getElementById('btn-b').classList.add('disabled');
+                document.getElementById('btn-p').classList.add('disabled');
+                document.getElementById('btn-t').classList.add('disabled');
+                document.getElementById('btn-bp').classList.add('disabled');
+                document.getElementById('btn-pp').classList.add('disabled');
+                document.getElementById('pred-type').innerText = "换靴";
+                document.getElementById('pred-type').className = "pred-o";
+                document.getElementById('pred-reason').innerText = "(本靴已结束)";
+                document.getElementById('ai-status').innerText = "请换靴";
+                document.getElementById('ai-status').style.color = "#ff4444";
+            } else {
+                document.getElementById('btn-b').classList.remove('disabled');
+                document.getElementById('btn-p').classList.remove('disabled');
+                document.getElementById('btn-t').classList.remove('disabled');
+                document.getElementById('btn-bp').classList.remove('disabled');
+                document.getElementById('btn-pp').classList.remove('disabled');
+                calculatePrediction(45.86, 44.62); // 占位，真实在下面
+            }
+
             document.getElementById('stat-b').innerText = b;
             document.getElementById('stat-p').innerText = p;
             document.getElementById('stat-t').innerText = t;
-            
             document.getElementById('stat-cards').innerText = totalCards;
 
             let totalPredicts = 0;
@@ -525,19 +573,14 @@
             let darkCards = totalCards - sumDeck;
             document.getElementById('deck-val-dark').innerText = darkCards >= 0 ? darkCards : 0;
 
-            // 计算真实概率
             let mathB = 45.86, mathP = 44.62;
-            if (sumDeck > 0) {
+            if (sumDeck > 0 && totalCards !== 416) {
                 let pointSum = 0;
                 for (let i = 1; i <= 9; i++) { pointSum += deckCount[i] * i; }
                 pointSum += deckCount[0] * 10;
-                
-                // 基于已知牌的权重偏移
                 let bias = ((pointSum / sumDeck) - 5.3) * 1.5; 
                 mathB = 45.86 + bias; 
                 mathP = 44.62 - bias;
-                
-                // 保证不为负
                 if(mathB < 10) mathB = 10;
                 if(mathP < 10) mathP = 10;
             }
@@ -545,15 +588,14 @@
             document.getElementById('prob-b').innerText = ((mathB / sum) * 100).toFixed(2) + "%";
             document.getElementById('prob-p').innerText = ((mathP / sum) * 100).toFixed(2) + "%";
 
-            calculatePrediction(mathB, mathP);
+            if (history.length < MAX_ROUNDS) calculatePrediction(mathB, mathP);
+            
             renderRoads(); renderPlayedArea(); 
         }
 
-        // --- 核心融合算法 ---
         function calculatePrediction(mathB, mathP) {
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
             
-            // 防守机制
             if (consecutiveErrors >= 2) {
                 currentPrediction = "观望";
                 currentStrategy = "连错防守";
@@ -561,23 +603,14 @@
                 return;
             }
 
-            // 1. 投票容器
-            let votesB = 0; // 庄的票数
-            let votesP = 0; // 闲的票数
-            let strategyUsed = "路算结合";
+            let votesB = 0, votesP = 0, strategyUsed = "路算结合";
 
-            // 2. 算牌投票 (权重极大)
-            let probDiff = mathB - mathP; // 庄比闲高多少
-            if (probDiff > 1.5) {
-                votesB += 1.5;
-            } else if (probDiff < -1.5) {
-                votesP += 1.5;
-            }
-            // 如果概率差极度大（例如大于3%），直接加2票，强压路单
+            let probDiff = mathB - mathP;
+            if (probDiff > 1.5) votesB += 1.5;
+            else if (probDiff < -1.5) votesP += 1.5;
             if (probDiff > 3.0) votesB += 2.0;
             if (probDiff < -3.0) votesP += 2.0;
 
-            // 3. 三路共振投票
             if (cleanHistory.length >= 3) {
                 let bigRoadGrid = generateBigRoadGrid();
                 const getLastPoint = (startCol, startRow) => {
@@ -599,14 +632,10 @@
                 let blueCount = (p1==='B'?1:0) + (p2==='B'?1:0) + (p3==='B'?1:0);
                 
                 let last = cleanHistory[cleanHistory.length - 1];
-                if (redCount >= 2) { // 齐整，顺势
-                    if(last === 'B') votesB += 1; else votesP += 1;
-                } else if (blueCount >= 2) { // 不齐，打反
-                    if(last === 'B') votesP += 1; else votesB += 1;
-                }
+                if (redCount >= 2) { if(last === 'B') votesB += 1; else votesP += 1; } 
+                else if (blueCount >= 2) { if(last === 'B') votesP += 1; else votesB += 1; }
             }
 
-            // 4. 路单趋势投票
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
@@ -615,20 +644,13 @@
                 let streak = 1;
                 for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
 
-                // 顺势跟龙
                 if (last === prev && prev === prev2) {
-                    if (streak === 3) {
-                        if(last === 'B') votesB += 1; else votesP += 1;
-                    } else if (streak >= 4) {
-                        // 4连以上防断龙
-                        if(last === 'B') votesP += 0.5; else votesB += 0.5;
-                    }
+                    if (streak === 3) { if(last === 'B') votesB += 1; else votesP += 1; } 
+                    else if (streak >= 4) { if(last === 'B') votesP += 0.5; else votesB += 0.5; }
                 }
-                // 单跳规律
                 else if (last !== prev && prev !== prev2 && last === prev2) {
                     if(last === 'B') votesP += 1; else votesB += 1;
                 } 
-                // 双跳规律
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
@@ -637,22 +659,15 @@
                 }
             }
 
-            // 5. 总结票数
-            if (votesB > votesP && votesB - votesP >= 1.0) {
-                currentPrediction = "庄";
-            } else if (votesP > votesB && votesP - votesB >= 1.0) {
-                currentPrediction = "闲";
-            } else {
-                currentPrediction = "观望";
-                strategyUsed = "信号冲突或模糊";
-            }
+            if (votesB > votesP && votesB - votesP >= 1.0) currentPrediction = "庄";
+            else if (votesP > votesB && votesP - votesB >= 1.0) currentPrediction = "闲";
+            else { currentPrediction = "观望"; strategyUsed = "信号冲突或模糊"; }
 
-            // 如果路单和算牌一致，重赏置信度
             if (votesB > 2 && probDiff > 1.5) strategyUsed = "路算共振看庄";
             if (votesP > 2 && probDiff < -1.5) strategyUsed = "路算共振看闲";
 
             currentStrategy = strategyUsed;
-            updatePredictionUI(Math.max(votesB, votesP) * 10); // 权重化展示
+            updatePredictionUI(Math.max(votesB, votesP) * 10);
         }
 
         function updatePredictionUI(displayWeight) {
