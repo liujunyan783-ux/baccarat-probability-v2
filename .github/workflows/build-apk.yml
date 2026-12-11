@@ -50,6 +50,14 @@ jobs:
                   act_name = act.get('{http://schemas.android.com/apk/res/android}name')
                   if act_name and 'MainActivity' in act_name:
                       act.set('{http://schemas.android.com/apk/res/android}exported', 'true')
+                      # 补全桌面启动配置
+                      for f in act.findall('intent-filter'):
+                          act.remove(f)
+                      intent = ET.SubElement(act, 'intent-filter')
+                      action = ET.SubElement(intent, 'action')
+                      action.set('{http://schemas.android.com/apk/res/android}name', 'android.intent.action.MAIN')
+                      category = ET.SubElement(intent, 'category')
+                      category.set('{http://schemas.android.com/apk/res/android}name', 'android.intent.category.LAUNCHER')
               tree.write(file_path, encoding='utf-8', xml_declaration=True)
           except Exception as e:
               print('Error modifying manifest:', e)
