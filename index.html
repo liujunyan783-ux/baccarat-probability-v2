@@ -42,9 +42,10 @@
             background: #1a1a1a; padding: 4px; margin: 2px;
             border: 1px solid #333; border-radius: 2px;
         }
-        .deck-item { display: flex; flex-direction: column; align-items: center; width: 9%; }
+        .deck-item { display: flex; flex-direction: column; align-items: center; width: 8%; }
         .deck-label { font-size: 11px; color: #888; margin-bottom: 2px;}
         .deck-val { font-size: 13px; font-weight: bold; color: #d4af37; }
+        .deck-val-dark { color: #ff5555; }
 
         .road-container { padding: 2px; background: #0a0a0a; flex: none; display: flex; flex-direction: column; gap: 2px;}
         .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 105px; overflow: hidden; width: 100%;}
@@ -61,7 +62,6 @@
         .col-wrap { display: flex; flex-direction: row; height: 100%; min-width: 100%; }
         .road-col { display: flex; flex-direction: column; width: 20px; }
         
-        /* 格子及错误打叉样式 */
         .cell { 
             width: 20px; height: 20px; position: relative; display: flex; justify-content: center; align-items: center; 
             font-weight: bold; font-size: 11px; box-sizing: border-box;
@@ -71,17 +71,10 @@
             border-radius: 50%; border: 1px solid transparent; z-index: 0;
         }
         .cell span { position: relative; z-index: 1; }
-        /* 错误符号 */
+        
         .cell.is-error::after {
-            content: '×';
-            position: absolute;
-            color: #ff0000;
-            font-size: 22px;
-            font-weight: bold;
-            z-index: 10;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            text-shadow: 0 0 2px #000;
+            content: '×'; position: absolute; color: #ff0000; font-size: 22px; font-weight: bold;
+            z-index: 10; top: 50%; left: 50%; transform: translate(-50%, -50%); text-shadow: 0 0 2px #000;
         }
 
         .cell.B { color: #ff4444; } .cell.B::before { border-color: #ff4444; }
@@ -163,7 +156,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(防守打叉版 V7.3)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(路算融合版 V7.5)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -306,7 +299,6 @@
         let currentPrediction = "观望";
         let currentStrategy = ""; 
         
-        // AI 全局连续错误次数（防守机制）
         let consecutiveErrors = 0;
 
         let aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
@@ -325,6 +317,7 @@
                 html += `<div class="deck-item"><span class="deck-label">${i}</span><span class="deck-val" id="deck-val-${i}">32</span></div>`;
             }
             html += `<div class="deck-item"><span class="deck-label">公</span><span class="deck-val" id="deck-val-0">128</span></div>`;
+            html += `<div class="deck-item"><span class="deck-label" style="color:#ff5555;">暗</span><span class="deck-val deck-val-dark" id="deck-val-dark">0</span></div>`;
             panel.innerHTML = html;
         }
 
@@ -410,20 +403,18 @@
         function recordResult(type) {
             predictionHistory.push(currentPrediction);
             let isHit = false;
-            // 如果预测了庄闲，且开出了，算命中
             if (currentPrediction === "庄" && (type === 'B' || type === 'BP')) isHit = true;
             else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
-            // 如果预测观望，永远算命中（不输不赢），也可以不算命中率，这里选择不加命中，但重置连错
             else if (currentPrediction === "观望") { isHit = true; }
 
             if (isHit) {
                 if (currentPrediction !== "观望") hitCount++; 
                 if (currentStrategy) aiWeights[currentStrategy] += 2; 
-                consecutiveErrors = 0; // 命中一次，连错清零
+                consecutiveErrors = 0; 
             } else {
                 if (currentStrategy) aiWeights[currentStrategy] -= 2; 
                 if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1;
-                consecutiveErrors++; // 连错增加
+                consecutiveErrors++; 
             }
 
             history.push(type); saveData(); updateUI();
@@ -459,7 +450,7 @@
                 else if (removedPred === "闲" && (removedResult === 'P' || removedResult === 'PP')) hitCount--;
                 else if (removedPred === "和" && removedResult === 'T') hitCount--;
                 if (hitCount < 0) hitCount = 0;
-                if (consecutiveErrors > 0) consecutiveErrors--; // 回退连错
+                if (consecutiveErrors > 0) consecutiveErrors--; 
                 saveData(); updateUI(); 
             }
         }
@@ -507,7 +498,6 @@
             
             document.getElementById('stat-cards').innerText = totalCards;
 
-            // 过滤掉观望的局，只统计庄闲的准确率
             let totalPredicts = 0;
             let realHits = 0;
             for(let i=0; i<predictionHistory.length; i++) {
@@ -524,16 +514,32 @@
             let accuracy = totalPredicts > 0 ? ((realHits / totalPredicts) * 100).toFixed(1) : 0;
             document.getElementById('stat-accuracy').innerText = accuracy + "%";
 
-            for (let i = 1; i <= 9; i++) { document.getElementById(`deck-val-${i}`).innerText = deckCount[i]; }
+            let sumDeck = 0;
+            for (let i = 1; i <= 9; i++) { 
+                document.getElementById(`deck-val-${i}`).innerText = deckCount[i]; 
+                sumDeck += deckCount[i];
+            }
             document.getElementById('deck-val-0').innerText = deckCount[0];
+            sumDeck += deckCount[0];
 
+            let darkCards = totalCards - sumDeck;
+            document.getElementById('deck-val-dark').innerText = darkCards >= 0 ? darkCards : 0;
+
+            // 计算真实概率
             let mathB = 45.86, mathP = 44.62;
-            if (totalCards !== 416) {
+            if (sumDeck > 0) {
                 let pointSum = 0;
                 for (let i = 1; i <= 9; i++) { pointSum += deckCount[i] * i; }
                 pointSum += deckCount[0] * 10;
-                let bias = ((pointSum / totalCards) - 5.3) * 1.5; 
-                mathB = 45.86 + bias; mathP = 44.62 - bias;
+                
+                // 基于已知牌的权重偏移
+                let bias = ((pointSum / sumDeck) - 5.3) * 1.5; 
+                mathB = 45.86 + bias; 
+                mathP = 44.62 - bias;
+                
+                // 保证不为负
+                if(mathB < 10) mathB = 10;
+                if(mathP < 10) mathP = 10;
             }
             let sum = mathB + mathP + 9.52;
             document.getElementById('prob-b').innerText = ((mathB / sum) * 100).toFixed(2) + "%";
@@ -543,71 +549,36 @@
             renderRoads(); renderPlayedArea(); 
         }
 
+        // --- 核心融合算法 ---
         function calculatePrediction(mathB, mathP) {
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
-            let possiblePredictions = []; 
-
-            // ========== 防守机制核心：连错2把，强制观望 ==========
+            
+            // 防守机制
             if (consecutiveErrors >= 2) {
                 currentPrediction = "观望";
                 currentStrategy = "连错防守";
-                
-                let typeEl = document.getElementById('pred-type');
-                typeEl.innerText = currentPrediction;
-                typeEl.className = 'pred-o';
-                document.getElementById('pred-reason').innerText = `(连错防守)`;
-                let statusEl = document.getElementById('ai-status');
-                statusEl.innerText = `强制观望`;
-                statusEl.style.color = "#ff4444"; statusEl.style.borderColor = "#ff4444";
+                updatePredictionUI(0);
                 return;
             }
 
+            // 1. 投票容器
+            let votesB = 0; // 庄的票数
+            let votesP = 0; // 闲的票数
+            let strategyUsed = "路算结合";
+
+            // 2. 算牌投票 (权重极大)
+            let probDiff = mathB - mathP; // 庄比闲高多少
+            if (probDiff > 1.5) {
+                votesB += 1.5;
+            } else if (probDiff < -1.5) {
+                votesP += 1.5;
+            }
+            // 如果概率差极度大（例如大于3%），直接加2票，强压路单
+            if (probDiff > 3.0) votesB += 2.0;
+            if (probDiff < -3.0) votesP += 2.0;
+
+            // 3. 三路共振投票
             if (cleanHistory.length >= 3) {
-                let last = cleanHistory[cleanHistory.length - 1];
-                let prev = cleanHistory[cleanHistory.length - 2];
-                let prev2 = cleanHistory[cleanHistory.length - 3];
-
-                // 1. 顺势跟龙 (增加防断机制)
-                if (last === prev && prev === prev2) {
-                    let streak = 1;
-                    for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
-                    
-                    // 如果连局超过 4，跟龙风险极大，权重减半
-                    if (streak >= 4) {
-                        possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "防断龙" }); 
-                    } else {
-                        possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "顺势跟龙" });
-                    }
-                }
-                // 2. 单跳规律
-                else if (last !== prev && prev !== prev2 && last === prev2) {
-                    possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "单跳规律" });
-                } 
-                // 3. 双跳规律
-                else if (cleanHistory.length >= 4) {
-                    let prev3 = cleanHistory[cleanHistory.length - 4];
-                    if (last === prev && prev2 === prev3 && last !== prev2) {
-                        possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "双跳规律" });
-                    }
-                }
-                
-                // 4. 状态转移
-                let currentStreak = 1, checkType = last;
-                for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === checkType) currentStreak++; else break; }
-                let bTrans = 0, pTrans = 0, tempStreak = 1;
-                for (let i = 1; i < cleanHistory.length; i++) {
-                    if (cleanHistory[i] === cleanHistory[i-1]) tempStreak++;
-                    else { if (tempStreak === currentStreak) { if (cleanHistory[i] === 'B') bTrans++; else pTrans++; } tempStreak = 1; }
-                }
-                if (tempStreak === currentStreak && cleanHistory.length > currentStreak) {
-                    let totalTrans = bTrans + pTrans;
-                    if (totalTrans >= 2) {
-                        if (bTrans > pTrans) possiblePredictions.push({ type: '庄', strategy: "状态转移" });
-                        else if (pTrans > bTrans) possiblePredictions.push({ type: '闲', strategy: "状态转移" });
-                    }
-                }
-
-                // 5. 三路共振
                 let bigRoadGrid = generateBigRoadGrid();
                 const getLastPoint = (startCol, startRow) => {
                     let c = bigRoadGrid.length - 1;
@@ -627,44 +598,78 @@
                 let redCount = (p1==='R'?1:0) + (p2==='R'?1:0) + (p3==='R'?1:0);
                 let blueCount = (p1==='B'?1:0) + (p2==='B'?1:0) + (p3==='B'?1:0);
                 
-                if (redCount >= 2) possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "三路共振" });
-                else if (blueCount >= 2) possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "三路共振" });
+                let last = cleanHistory[cleanHistory.length - 1];
+                if (redCount >= 2) { // 齐整，顺势
+                    if(last === 'B') votesB += 1; else votesP += 1;
+                } else if (blueCount >= 2) { // 不齐，打反
+                    if(last === 'B') votesP += 1; else votesB += 1;
+                }
             }
-            
-            // 6. 算牌倾向
-            if (Math.abs(mathB - mathP) > 2.0) { // 提高阈值，差距大才推荐
-                possiblePredictions.push({ type: mathB > mathP ? "庄" : "闲", strategy: "算牌倾向" });
+
+            // 4. 路单趋势投票
+            if (cleanHistory.length >= 3) {
+                let last = cleanHistory[cleanHistory.length - 1];
+                let prev = cleanHistory[cleanHistory.length - 2];
+                let prev2 = cleanHistory[cleanHistory.length - 3];
+
+                let streak = 1;
+                for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
+
+                // 顺势跟龙
+                if (last === prev && prev === prev2) {
+                    if (streak === 3) {
+                        if(last === 'B') votesB += 1; else votesP += 1;
+                    } else if (streak >= 4) {
+                        // 4连以上防断龙
+                        if(last === 'B') votesP += 0.5; else votesB += 0.5;
+                    }
+                }
+                // 单跳规律
+                else if (last !== prev && prev !== prev2 && last === prev2) {
+                    if(last === 'B') votesP += 1; else votesB += 1;
+                } 
+                // 双跳规律
+                else if (cleanHistory.length >= 4) {
+                    let prev3 = cleanHistory[cleanHistory.length - 4];
+                    if (last === prev && prev2 === prev3 && last !== prev2) {
+                        if(last === 'B') votesP += 1; else votesB += 1;
+                    }
+                }
+            }
+
+            // 5. 总结票数
+            if (votesB > votesP && votesB - votesP >= 1.0) {
+                currentPrediction = "庄";
+            } else if (votesP > votesB && votesP - votesB >= 1.0) {
+                currentPrediction = "闲";
             } else {
-                possiblePredictions.push({ type: "观望", strategy: "算牌倾向" });
+                currentPrediction = "观望";
+                strategyUsed = "信号冲突或模糊";
             }
 
-            // 决策逻辑
-            let bestPrediction = possiblePredictions[0], highestWeight = -1;
-            for (let i = 0; i < possiblePredictions.length; i++) {
-                let p = possiblePredictions[i];
-                let weight = aiWeights[p.strategy];
-                if (weight > highestWeight) { highestWeight = weight; bestPrediction = p; }
-            }
+            // 如果路单和算牌一致，重赏置信度
+            if (votesB > 2 && probDiff > 1.5) strategyUsed = "路算共振看庄";
+            if (votesP > 2 && probDiff < -1.5) strategyUsed = "路算共振看闲";
 
-            // 如果最高权重低于 8（说明近期这个策略一直错），干脆观望
-            if (highestWeight < 8) {
-                bestPrediction = { type: "观望", strategy: "策略失效" };
-            }
+            currentStrategy = strategyUsed;
+            updatePredictionUI(Math.max(votesB, votesP) * 10); // 权重化展示
+        }
 
-            currentPrediction = bestPrediction.type;
-            currentStrategy = bestPrediction.strategy;
-
+        function updatePredictionUI(displayWeight) {
             let typeEl = document.getElementById('pred-type');
             typeEl.innerText = currentPrediction;
             typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : 'pred-o');
             
             document.getElementById('pred-reason').innerText = `(${currentStrategy})`;
             let statusEl = document.getElementById('ai-status');
-            statusEl.innerText = `AI权重: ${highestWeight}`;
             
-            if (highestWeight >= 15) { statusEl.style.color = "#ffd700"; statusEl.style.borderColor = "#ffd700"; } 
-            else if (highestWeight >= 10) { statusEl.style.color = "#00ffff"; statusEl.style.borderColor = "#00ffff"; } 
-            else { statusEl.style.color = "#888888"; statusEl.style.borderColor = "#888888"; }
+            if (currentPrediction === "观望") {
+                statusEl.innerText = `不出手`;
+                statusEl.style.color = "#888888"; statusEl.style.borderColor = "#888888";
+            } else {
+                statusEl.innerText = `高置信`;
+                statusEl.style.color = "#ffd700"; statusEl.style.borderColor = "#ffd700"; 
+            }
         }
 
         function generateBigRoadGrid() {
@@ -685,14 +690,11 @@
         }
 
         function renderRoads() {
-            // 实际路单
             renderRoad(document.getElementById('bead-plate'), history, null);
-            // 预测路单（带上实际结果以便对比打叉）
             let displayPredictionHistory = [...predictionHistory, currentPrediction];
             renderRoad(document.getElementById('pred-plate'), displayPredictionHistory, history);
         }
 
-        // 通用渲染逻辑（加入了打叉对比）
         function renderRoad(grid, dataArray, actualHistory) {
             grid.innerHTML = '';
             let neededCols = Math.max(15, Math.ceil(dataArray.length / 6) + 1);
@@ -706,7 +708,6 @@
                     if (index < dataArray.length) {
                         let type = dataArray[index], text = '', styleClass = '';
                         
-                        // 绘制样式
                         if (type === 'B') { text = '庄'; styleClass = 'B'; }
                         else if (type === 'P') { text = '闲'; styleClass = 'P'; }
                         else if (type === 'T') { text = '和'; styleClass = 'T'; }
@@ -719,18 +720,13 @@
                         cell.innerHTML = `<span>${text}</span>`;
                         if (styleClass) cell.classList.add(styleClass);
 
-                        // 如果传入实际历史（说明这是预测路单），对比打叉
                         if (actualHistory && index < actualHistory.length) {
                             let pred = type;
                             let actual = actualHistory[index];
                             let isWrong = false;
-
                             if (pred === '庄' && (actual === 'P' || actual === 'PP')) isWrong = true;
                             if (pred === '闲' && (actual === 'B' || actual === 'BP')) isWrong = true;
-
-                            if (isWrong) {
-                                cell.classList.add('is-error'); // 打上红叉
-                            }
+                            if (isWrong) { cell.classList.add('is-error'); }
                         }
                     } else { cell.classList.add('empty'); }
                     colDiv.appendChild(cell); index++;
