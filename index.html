@@ -21,7 +21,7 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
-        /* 顶部综合推荐框 */
+        /* 综合推荐框 */
         .prediction-box { 
             margin: 2px; padding: 4px; text-align: center; border-radius: 4px; font-size: 12px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
@@ -37,23 +37,48 @@
         .stat-val { font-weight: bold; color: #d4af37; }
         .stat-cards { color: #00ffff; }
 
+        /* 新增：剩余牌明细栏 */
+        .deck-panel {
+            display: flex; justify-content: space-between; 
+            background: #1a1a1a; padding: 4px; margin: 2px;
+            border: 1px solid #333; border-radius: 2px;
+        }
+        .deck-item { display: flex; flex-direction: column; align-items: center; width: 9%; }
+        .deck-label { font-size: 10px; color: #888; margin-bottom: 2px;}
+        .deck-val { font-size: 12px; font-weight: bold; color: #d4af37; }
+
         /* 珠盘路主区域 */
-        .road-container { flex: 1; padding: 2px; background: #0a0a0a; display: flex; flex-direction: column; overflow: hidden; }
-        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; flex: 1; overflow: hidden; width: 100%;}
-        .road-title { width: 35px; font-size: 10px; color: #d4af37; background: #222; border-right: 1px solid #333; display: flex; justify-content: center; align-items: center; writing-mode: vertical-lr; letter-spacing: 2px; }
+        .road-container { padding: 2px; background: #0a0a0a; flex: none; }
         
-        .scroll-area { flex: 1; overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; width: 100%;}
-        .col-wrap { display: flex; flex-direction: row; min-width: 100%; } 
+        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 144px; overflow: hidden; width: 100%;}
         
-        .road-col { display: flex; flex-direction: column; width: 16px; }
+        .road-title { 
+            width: 35px; height: 144px; font-size: 12px; color: #d4af37; background: #222; 
+            border-right: 1px solid #444; 
+            display: flex; justify-content: center; align-items: center; 
+            writing-mode: vertical-lr; letter-spacing: 2px; 
+        }
+        
+        .scroll-area { 
+            flex: 1; height: 144px; overflow-x: auto; overflow-y: hidden; 
+            display: flex; align-items: flex-start; 
+            background-image: 
+                linear-gradient(to right, #333 1px, transparent 1px),
+                linear-gradient(to bottom, #333 1px, transparent 1px);
+            background-size: 24px 24px;
+            background-position: -1px -1px;
+        }
+        
+        .col-wrap { display: flex; flex-direction: row; height: 100%; min-width: 100%; }
+        
+        .road-col { display: flex; flex-direction: column; width: 24px; }
         .cell { 
-            width: 16px; height: 16px; 
-            border-right: 1px solid #444; border-bottom: 1px solid #444; 
+            width: 24px; height: 24px; 
             position: relative; display: flex; justify-content: center; align-items: center; 
-            font-weight: bold; font-size: 9px; box-sizing: border-box;
+            font-weight: bold; font-size: 11px; box-sizing: border-box;
         }
         .cell::before {
-            content: ''; position: absolute; top: 1px; left: 1px; right: 1px; bottom: 1px;
+            content: ''; position: absolute; top: 2px; left: 2px; right: 2px; bottom: 2px;
             border-radius: 50%; border: 1px solid transparent; z-index: 0;
         }
         .cell span { position: relative; z-index: 1; }
@@ -70,10 +95,12 @@
         .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
         .cell.empty::before { display: none; }
 
+        .spacer { flex: 1; }
+
         /* 发牌记录流水区 */
         .played-area { 
             display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; 
-            padding: 4px; background: #000; border-top: 1px solid #333; height: 30px; align-items: center;
+            padding: 4px; background: #000; border-top: 1px solid #333; height: 30px; align-items: center; flex: none;
         }
         .played-card { 
             background: #333; color: #00ffff; font-size: 12px; font-weight: bold;
@@ -81,9 +108,8 @@
         }
 
         /* 底部操作区 */
-        .footer { background: #222; padding: 4px 4px 25px 4px; border-top: 2px solid #444; }
+        .footer { background: #222; padding: 4px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
         
-        /* 录入发牌键盘 */
         .input-area { display: flex; gap: 4px; margin-bottom: 4px; }
         .card-keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; }
         .key-btn { padding: 6px 0; background: #333; border: 1px solid #555; border-radius: 4px; color: #fff; font-size: 12px; font-weight: bold; box-shadow: 0 1px 0 #111;}
@@ -108,7 +134,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(牌流记录版 V5.0)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(牌数明细版 V5.5)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -139,7 +165,12 @@
         <div class="stat-item">余牌<br><span class="stat-val stat-cards" id="stat-cards">416</span></div>
     </div>
 
-    <!-- 珠盘路铺满屏幕 -->
+    <!-- 新增：每种牌剩余数量明细 -->
+    <div class="deck-panel" id="deck-panel">
+        <!-- 由 JS 动态生成 -->
+    </div>
+
+    <!-- 珠盘路：严格 6 行 -->
     <div class="road-container">
         <div class="road-box">
             <div class="road-title">珠盘路</div>
@@ -147,13 +178,12 @@
         </div>
     </div>
 
-    <!-- 新增：录入牌流水显示区 -->
-    <div class="played-area" id="played-area">
-        <!-- 动态生成的牌会显示在这里 -->
-    </div>
+    <div class="spacer"></div>
+
+    <!-- 录入牌流水显示区 -->
+    <div class="played-area" id="played-area"></div>
 
     <div class="footer">
-        <!-- 录入发出的牌 (键盘) -->
         <div class="input-area">
             <div class="card-keypad">
                 <button class="key-btn" onclick="inputCard(1)">A</button>
@@ -189,7 +219,20 @@
         let cardHistory = []; 
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
-        window.onload = function() { updateUI(); };
+        window.onload = function() { 
+            initDeckPanel();
+            updateUI(); 
+        };
+
+        function initDeckPanel() {
+            const panel = document.getElementById('deck-panel');
+            let html = '';
+            for (let i = 1; i <= 9; i++) {
+                html += `<div class="deck-item"><span class="deck-label">${i}</span><span class="deck-val" id="deck-val-${i}">32</span></div>`;
+            }
+            html += `<div class="deck-item"><span class="deck-label">公</span><span class="deck-val" id="deck-val-0">128</span></div>`;
+            panel.innerHTML = html;
+        }
 
         function recordResult(type) {
             history.push(type);
@@ -236,6 +279,12 @@
             document.getElementById('stat-t').innerText = t;
             document.getElementById('stat-cards').innerText = totalCards;
 
+            // 更新每种牌的剩余数量显示
+            for (let i = 1; i <= 9; i++) {
+                document.getElementById(`deck-val-${i}`).innerText = deckCount[i];
+            }
+            document.getElementById('deck-val-0').innerText = deckCount[0];
+
             // 算牌概率偏移
             let mathB = 45.86;
             let mathP = 44.62;
@@ -253,14 +302,12 @@
 
             updatePrediction(mathB, mathP);
             renderBeadPlate();
-            renderPlayedArea(); // 渲染发牌流水
+            renderPlayedArea(); 
         }
 
-        // 渲染发牌流水
         function renderPlayedArea() {
             const area = document.getElementById('played-area');
             area.innerHTML = '';
-            // 只显示最近录入的20张牌，防止太长
             let recentCards = cardHistory.slice(-20);
             recentCards.forEach(val => {
                 let span = document.createElement('span');
@@ -268,7 +315,6 @@
                 span.innerText = val === 0 ? '10' : (val === 1 ? 'A' : val);
                 area.appendChild(span);
             });
-            // 自动滚动到最右侧
             area.scrollLeft = area.scrollWidth;
         }
 
@@ -311,17 +357,17 @@
             const grid = document.getElementById('bead-plate');
             grid.innerHTML = '';
             
-            let screenCols = Math.floor(document.getElementById('bead-scroll').offsetWidth / 16) || 15;
-            let neededCols = Math.max(screenCols, Math.ceil(history.length / 6));
-            
+            let neededCols = Math.max(15, Math.ceil(history.length / 6) + 1);
             let historyIndex = 0;
 
             for (let c = 0; c < neededCols; c++) {
                 let colDiv = document.createElement('div');
                 colDiv.className = 'road-col';
+                
                 for (let r = 0; r < 6; r++) {
                     let cell = document.createElement('div');
                     cell.className = 'cell';
+                    
                     if (historyIndex < history.length) {
                         let type = history[historyIndex];
                         let text = type === 'BP' ? '庄' : (type === 'PP' ? '闲' : (type === 'B' ? '庄' : (type === 'P' ? '闲' : '和')));
@@ -335,7 +381,7 @@
                 }
                 grid.appendChild(colDiv);
             }
-            document.getElementById('bead-scroll').scrollLeft = document.getElementById('bead-scroll').scrollWidth;
+            document.getElementById('bead-scroll').scrollLeft = document.getElementById('bead-scroll').scrollLeft; // 修复：不要每次都自动滚到底，除非你需要
         }
     </script>
 </body>
