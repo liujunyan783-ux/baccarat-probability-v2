@@ -8,7 +8,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body { background-color: #111; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
-        /* 顶部信息区 */
         .header { padding: 2px; border-bottom: 1px solid #333; text-align: center; background: #0a0a0a;}
         .title { font-size: 12px; font-weight: bold; }
         .version { font-size: 10px; color: #ff4444; }
@@ -21,7 +20,6 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
-        /* 综合推荐框 */
         .prediction-box { 
             margin: 2px; padding: 4px; text-align: center; border-radius: 4px; font-size: 12px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
@@ -29,16 +27,17 @@
         .pred-b { color: #ff4444; font-weight: bold; font-size: 14px; }
         .pred-p { color: #4444ff; font-weight: bold; font-size: 14px; }
         .pred-reason { color: #888; font-size: 11px; }
+        
+        /* AI 学习状态小字 */
+        .ai-status { font-size: 9px; color: #00ffff; margin-left: 5px; border: 1px solid #00ffff; padding: 0 2px; border-radius: 2px;}
 
-        /* 统计面板 */
         .stats-panel { display: flex; background: #222; padding: 2px; border-bottom: 1px solid #333; font-size: 10px; color: #ccc;}
         .stat-item { flex: 1; text-align: center; border-right: 1px solid #444; }
         .stat-item:last-child { border: none; }
         .stat-val { font-weight: bold; color: #d4af37; }
         .stat-cards { color: #00ffff; }
-        .stat-accuracy { color: #ff9900; } /* 准确率高亮色 */
+        .stat-accuracy { color: #ff9900; }
 
-        /* 剩余牌明细栏 */
         .deck-panel {
             display: flex; justify-content: space-between; 
             background: #1a1a1a; padding: 4px; margin: 2px;
@@ -48,7 +47,6 @@
         .deck-label { font-size: 10px; color: #888; margin-bottom: 2px;}
         .deck-val { font-size: 12px; font-weight: bold; color: #d4af37; }
 
-        /* 双路单主区域 */
         .road-container { padding: 2px; background: #0a0a0a; flex: none; display: flex; flex-direction: column; gap: 2px;}
         
         .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 120px; overflow: hidden; width: 100%;}
@@ -96,7 +94,6 @@
         .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
         .cell.empty::before { display: none; }
         
-        /* 预测路单专用颜色 */
         .cell.PRED_B { color: #ff8888; }
         .cell.PRED_B::before { border-color: #ff8888; border-style: dashed; }
         .cell.PRED_P { color: #8888ff; }
@@ -106,7 +103,6 @@
 
         .spacer { flex: 1; }
 
-        /* 发牌记录流水区 */
         .played-area { 
             display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; 
             padding: 4px; background: #000; border-top: 1px solid #333; height: 25px; align-items: center; flex: none;
@@ -116,7 +112,6 @@
             padding: 1px 6px; border-radius: 10px; border: 1px solid #555; flex-shrink: 0;
         }
 
-        /* 底部操作区 */
         .footer { background: #222; padding: 4px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
         
         .input-area { display: flex; gap: 4px; margin-bottom: 4px; }
@@ -140,7 +135,6 @@
         .btn-tie { background-color: #008800; }
         .btn-undo { background-color: #e6b800; color: #000;}
 
-        /* 历史档案弹窗 */
         .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;
@@ -152,7 +146,6 @@
         .modal-header { padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
         .modal-title { color: #d4af37; font-size: 16px; font-weight: bold;}
         .btn-close { background: transparent; border: none; color: #ff4444; font-size: 18px; font-weight: bold;}
-        
         .modal-body { padding: 10px; overflow-y: auto; flex: 1; }
         .history-item {
             display: flex; justify-content: space-between; align-items: center;
@@ -164,7 +157,6 @@
         .history-actions { display: flex; gap: 6px; }
         .btn-load { background: #00ffff; color: #000; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
         .btn-del { background: #ff4444; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
-
         .modal-footer { padding: 10px; border-top: 1px solid #333; text-align: center; }
         .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 14px; transition: all 0.3s;}
         
@@ -173,7 +165,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(预测验证版 V6.3)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(AI学习版 V6.4)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -194,6 +186,7 @@
         <span>综合推荐：</span>
         <span class="pred-b" id="pred-type">观望</span>
         <span class="pred-reason" id="pred-reason">(等待数据)</span>
+        <span class="ai-status" id="ai-status">AI 分析中</span>
     </div>
 
     <div class="stats-panel">
@@ -206,13 +199,12 @@
 
     <div class="deck-panel" id="deck-panel"></div>
 
-    <!-- 实际路单 -->
+    <!-- 实际与预测双路单 -->
     <div class="road-container">
         <div class="road-box">
             <div class="road-title" style="color:#d4af37;">实际珠盘</div>
             <div class="scroll-area" id="bead-scroll"><div class="col-wrap" id="bead-plate"></div></div>
         </div>
-        <!-- 预测路单 -->
         <div class="road-box" style="margin-top: 2px;">
             <div class="road-title" style="color:#00ffff;">预测路单</div>
             <div class="scroll-area" id="pred-scroll"><div class="col-wrap" id="pred-plate"></div></div>
@@ -254,7 +246,6 @@
         </div>
     </div>
 
-    <!-- 历史档案弹窗 -->
     <div class="modal-overlay" id="archive-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -270,14 +261,22 @@
 
     <script>
         let history = [];
-        let predictionHistory = []; // 记录每局的预测
-        let hitCount = 0; // 命中次数
+        let predictionHistory = []; 
+        let hitCount = 0; 
         let totalCards = 416;
         let cardHistory = []; 
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
-        // 当前系统推荐
         let currentPrediction = "观望";
+        let currentStrategy = ""; // 记录本次用了什么策略
+
+        // AI 核心：策略权重字典 (初始都是 10 分)
+        let aiWeights = {
+            "顺势跟龙": 10,
+            "单跳规律": 10,
+            "双跳规律": 10,
+            "算牌倾向": 10
+        };
 
         window.onload = function() { 
             initDeckPanel();
@@ -296,7 +295,7 @@
         }
 
         function saveData() {
-            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount };
+            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights };
             localStorage.setItem('baccarat_v3_current', JSON.stringify(data));
         }
 
@@ -311,16 +310,27 @@
                     totalCards = data.totalCards !== undefined ? data.totalCards : 416;
                     cardHistory = data.cardHistory || [];
                     deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
+                    aiWeights = data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10 };
                 } catch(e) { console.log("加载数据失败"); }
             }
         }
 
         function recordResult(type) {
-            // 记录预测结果与实际对比
+            // AI 学习过程：判断是否命中
             predictionHistory.push(currentPrediction);
-            if (currentPrediction === "庄" && (type === 'B' || type === 'BP')) hitCount++;
-            else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) hitCount++;
-            else if (currentPrediction === "和" && type === 'T') hitCount++;
+            let isHit = false;
+            
+            if (currentPrediction === "庄" && (type === 'B' || type === 'BP')) isHit = true;
+            else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
+            else if (currentPrediction === "和" && type === 'T') isHit = true;
+
+            if (isHit) {
+                hitCount++;
+                if (currentStrategy) aiWeights[currentStrategy] += 2; // 奖励 2 分
+            } else {
+                if (currentStrategy) aiWeights[currentStrategy] -= 1; // 惩罚 1 分
+                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1; // 最低保底 1 分
+            }
 
             history.push(type);
             saveData();
@@ -328,10 +338,18 @@
         }
 
         function recordPair(type) {
-            // 对子也计入预测
             predictionHistory.push(currentPrediction);
-            if (currentPrediction === "庄" && type === 'BP') hitCount++;
-            else if (currentPrediction === "闲" && type === 'PP') hitCount++;
+            let isHit = false;
+            if (currentPrediction === "庄" && type === 'BP') isHit = true;
+            else if (currentPrediction === "闲" && type === 'PP') isHit = true;
+
+            if (isHit) {
+                hitCount++;
+                if (currentStrategy) aiWeights[currentStrategy] += 2;
+            } else {
+                if (currentStrategy) aiWeights[currentStrategy] -= 1;
+                if (aiWeights[currentStrategy] < 1) aiWeights[currentStrategy] = 1;
+            }
 
             if (type === 'BP') { history.push('B'); history.push('BP'); } 
             else if (type === 'PP') { history.push('P'); history.push('PP'); }
@@ -344,7 +362,6 @@
                 let removedResult = history.pop();
                 let removedPred = predictionHistory.pop();
                 
-                // 撤销命中
                 if (removedPred === "庄" && (removedResult === 'B' || removedResult === 'BP')) hitCount--;
                 else if (removedPred === "闲" && (removedResult === 'P' || removedResult === 'PP')) hitCount--;
                 else if (removedPred === "和" && removedResult === 'T') hitCount--;
@@ -387,7 +404,6 @@
             document.getElementById('stat-p').innerText = p;
             document.getElementById('stat-t').innerText = t;
             
-            // 计算准确率
             let accuracy = history.length > 0 ? ((hitCount / predictionHistory.length) * 100).toFixed(1) : 0;
             if (predictionHistory.length === 0) accuracy = 0;
             document.getElementById('stat-accuracy').innerText = accuracy + "%";
@@ -397,7 +413,6 @@
             }
             document.getElementById('deck-val-0').innerText = deckCount[0];
 
-            // 算牌概率
             let mathB = 45.86;
             let mathP = 44.62;
             if (totalCards !== 416) {
@@ -412,64 +427,81 @@
             document.getElementById('prob-b').innerText = ((mathB / sum) * 100).toFixed(2) + "%";
             document.getElementById('prob-p').innerText = ((mathP / sum) * 100).toFixed(2) + "%";
 
-            // 核心：计算当前推荐 & 渲染路单
             calculatePrediction(mathB, mathP);
             renderRoads();
             renderPlayedArea(); 
         }
 
+        // AI 预测核心逻辑
         function calculatePrediction(mathB, mathP) {
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
-            // 注意：这里为了简单，只计算纯庄闲，和局不计入大路趋势
             
-            currentPrediction = "观望";
-            let predReason = "(数据不足)";
+            let possiblePredictions = []; // 收集所有可能得预测和对应策略
 
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
                 let prev2 = cleanHistory[cleanHistory.length - 3];
 
-                // 长龙
+                // 检查长龙
                 if (last === prev && prev === prev2) {
-                    currentPrediction = last === 'B' ? '庄' : '闲';
-                    predReason = "(长龙顺势)";
+                    possiblePredictions.push({ type: last === 'B' ? '庄' : '闲', strategy: "顺势跟龙" });
                 } 
-                // 单跳
+                // 检查单跳
                 else if (last !== prev && prev !== prev2 && last === prev2) {
-                    currentPrediction = last === 'B' ? '闲' : '庄';
-                    predReason = "(单跳规律)";
+                    possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "单跳规律" });
                 } 
-                // 双跳
+                // 检查双跳
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
-                        currentPrediction = last === 'B' ? '闲' : '庄';
-                        predReason = "(双跳规律)";
+                        possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "双跳规律" });
                     }
                 }
             }
             
-            // 兜底：看算牌概率
-            if (currentPrediction === "观望") {
-                currentPrediction = mathB > mathP ? "庄" : "闲";
-                predReason = "(牌型倾向)";
+            // 算牌倾向永远作为备选
+            possiblePredictions.push({ type: mathB > mathP ? "庄" : "闲", strategy: "算牌倾向" });
+
+            // AI 评分决策：如果有多个策略给出推荐，选择当前权重最高的策略
+            let bestPrediction = possiblePredictions[0];
+            let highestWeight = -1;
+
+            for (let i = 0; i < possiblePredictions.length; i++) {
+                let p = possiblePredictions[i];
+                let weight = aiWeights[p.strategy];
+                if (weight > highestWeight) {
+                    highestWeight = weight;
+                    bestPrediction = p;
+                }
             }
+
+            currentPrediction = bestPrediction.type;
+            currentStrategy = bestPrediction.strategy;
 
             let typeEl = document.getElementById('pred-type');
             typeEl.innerText = currentPrediction;
             typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : '');
-            document.getElementById('pred-reason').innerText = predReason;
+            
+            // 显示当前使用了什么策略以及该策略的信誉分
+            document.getElementById('pred-reason').innerText = `(${currentStrategy})`;
+            document.getElementById('ai-status').innerText = `AI权重: ${highestWeight}`;
+            
+            // AI 权重可视化颜色
+            if (highestWeight >= 15) {
+                document.getElementById('ai-status').style.color = "#ffd700"; // 金色高置信度
+            } else if (highestWeight >= 10) {
+                document.getElementById('ai-status').style.color = "#00ffff"; // 蓝色普通
+            } else {
+                document.getElementById('ai-status').style.color = "#888888"; // 灰色低置信度
+            }
         }
 
         function renderRoads() {
-            // 渲染实际路单
             renderRoad(document.getElementById('bead-plate'), history);
-            // 渲染预测路单
             renderRoad(document.getElementById('pred-plate'), predictionHistory);
         }
 
-        // 通用路单渲染（6行）
         function renderRoad(grid, dataArray) {
             grid.innerHTML = '';
             let neededCols = Math.max(15, Math.ceil(dataArray.length / 6) + 1);
@@ -488,13 +520,11 @@
                         let text = '';
                         let styleClass = '';
                         
-                        // 如果是实际路
                         if (type === 'B') { text = '庄'; styleClass = 'B'; }
                         else if (type === 'P') { text = '闲'; styleClass = 'P'; }
                         else if (type === 'T') { text = '和'; styleClass = 'T'; }
                         else if (type === 'BP') { text = '庄'; styleClass = 'BP'; }
                         else if (type === 'PP') { text = '闲'; styleClass = 'PP'; }
-                        // 如果是预测路
                         else if (type === '庄') { text = '庄'; styleClass = 'PRED_B'; }
                         else if (type === '闲') { text = '闲'; styleClass = 'PRED_P'; }
                         else if (type === '观望') { text = '观'; styleClass = 'PRED_观察'; }
@@ -524,7 +554,6 @@
             area.scrollLeft = area.scrollWidth;
         }
 
-        // 档案功能 (保持不变)
         function openArchive() { renderArchiveList(); document.getElementById('archive-modal').style.display = 'flex'; }
         function closeArchive() { document.getElementById('archive-modal').style.display = 'none'; }
 
@@ -542,7 +571,7 @@
 
             let newArchive = {
                 id: Date.now().toString(), name: name, time: now.toLocaleString(),
-                data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount }
+                data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights }
             };
             archives.unshift(newArchive); 
             localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
@@ -588,6 +617,7 @@
                 totalCards = target.data.totalCards || 416;
                 cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || []));
                 deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
+                aiWeights = JSON.parse(JSON.stringify(target.data.aiWeights || { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10 }));
                 saveData();
                 updateUI();
                 closeArchive();
