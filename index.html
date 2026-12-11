@@ -8,7 +8,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body { background-color: #111; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
-        /* 顶部信息区 */
         .header { padding: 2px; border-bottom: 1px solid #333; text-align: center; background: #0a0a0a;}
         .title { font-size: 12px; font-weight: bold; }
         .version { font-size: 10px; color: #ff4444; }
@@ -114,7 +113,6 @@
         .btn-pair.bp { color: #ff4444; border-color: #ff4444; }
         .btn-pair.pp { color: #4444ff; border-color: #4444ff; }
         
-        /* 档案按钮 */
         .btn-archive { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #d4af37; font-size: 12px; background: #332b11; color: #d4af37; font-weight: bold;}
 
         .action-row { display: flex; gap: 4px; }
@@ -128,11 +126,11 @@
         /* 历史档案弹窗 */
         .modal-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center;
+            background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;
         }
         .modal-content {
             background: #1a1a1a; border: 1px solid #d4af37; border-radius: 8px;
-            width: 85%; max-height: 70%; display: flex; flex-direction: column;
+            width: 90%; max-height: 75%; display: flex; flex-direction: column;
         }
         .modal-header { padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
         .modal-title { color: #d4af37; font-size: 16px; font-weight: bold;}
@@ -151,14 +149,14 @@
         .btn-del { background: #ff4444; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
 
         .modal-footer { padding: 10px; border-top: 1px solid #333; text-align: center; }
-        .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 14px;}
+        .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 14px; transition: all 0.3s;}
         
         ::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(档案管理版 V6.1)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(流畅档案版 V6.2)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -244,7 +242,7 @@
                 <!-- 历史记录列表 -->
             </div>
             <div class="modal-footer">
-                <button class="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
+                <button class="btn-save-archive" id="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
             </div>
         </div>
     </div>
@@ -456,23 +454,32 @@
 
         function saveCurrentShoeToArchive() {
             if (history.length === 0 && cardHistory.length === 0) {
-                alert("当前牌靴为空，无需保存！");
+                let btn = document.getElementById('btn-save-archive');
+                btn.innerText = "当前数据为空！";
+                btn.style.background = "#ff4444";
+                setTimeout(() => { btn.innerText = "保存当前牌靴到档案"; btn.style.background = "#d4af37"; }, 1500);
                 return;
             }
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
-            let name = prompt("请为此牌靴命名（如：第一局）：", "牌靴记录 " + (archives.length + 1));
-            if (!name) return;
+            let now = new Date();
+            let name = "牌靴 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0');
 
             let newArchive = {
                 id: Date.now().toString(),
                 name: name,
-                time: new Date().toLocaleString(),
+                time: now.toLocaleString(),
                 data: { history, totalCards, cardHistory, deckCount }
             };
-            archives.unshift(newArchive); // 放在最前面
+            archives.unshift(newArchive); 
             localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
-            alert("保存成功！");
+            
             renderArchiveList();
+            
+            // 按钮提示反馈
+            let btn = document.getElementById('btn-save-archive');
+            btn.innerText = "保存成功！";
+            btn.style.background = "#00ffff";
+            setTimeout(() => { btn.innerText = "保存当前牌靴到档案"; btn.style.background = "#d4af37"; }, 1500);
         }
 
         function renderArchiveList() {
@@ -490,7 +497,7 @@
                     <div class="history-item">
                         <div class="history-info">
                             <div class="history-name">${item.name}</div>
-                            <div class="history-detail">时间: ${item.time} | 局数: ${totalRounds}局</div>
+                            <div class="history-detail">局数: ${totalRounds}局</div>
                         </div>
                         <div class="history-actions">
                             <button class="btn-load" onclick="loadArchive('${item.id}')">读取</button>
@@ -503,7 +510,6 @@
         }
 
         function loadArchive(id) {
-            if (!confirm("读取档案将覆盖当前牌靴，确定吗？")) return;
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let target = archives.find(a => a.id === id);
             if (target) {
@@ -518,7 +524,6 @@
         }
 
         function deleteArchive(id) {
-            if (!confirm("确定要删除此档案吗？")) return;
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             archives = archives.filter(a => a.id !== id);
             localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
