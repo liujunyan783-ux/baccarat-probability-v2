@@ -8,6 +8,7 @@
         * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
         body { background-color: #111; color: #d4af37; font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
         
+        /* 顶部信息区 */
         .header { padding: 2px; border-bottom: 1px solid #333; text-align: center; background: #0a0a0a;}
         .title { font-size: 12px; font-weight: bold; }
         .version { font-size: 10px; color: #ff4444; }
@@ -108,12 +109,13 @@
         .key-btn:active { transform: translateY(1px); box-shadow: none; }
         .btn-clear { background: #551111; color: #ff4444; border-color: #882222; }
         
-        /* 调整了这一行，塞入重置按钮 */
         .pair-row { display: flex; gap: 4px; margin-bottom: 4px; }
         .btn-pair { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #555; font-size: 12px; background: transparent; color: #fff;}
         .btn-pair.bp { color: #ff4444; border-color: #ff4444; }
         .btn-pair.pp { color: #4444ff; border-color: #4444ff; }
-        .btn-reset { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #ff4444; font-size: 12px; background: #331111; color: #ff4444; font-weight: bold;}
+        
+        /* 档案按钮 */
+        .btn-archive { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #d4af37; font-size: 12px; background: #332b11; color: #d4af37; font-weight: bold;}
 
         .action-row { display: flex; gap: 4px; }
         .btn-act { flex: 1; padding: 8px 0; border: none; border-radius: 4px; font-size: 14px; font-weight: bold; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,0.5);}
@@ -122,13 +124,41 @@
         .btn-player { background-color: #0000cc; flex: 1.5; }
         .btn-tie { background-color: #008800; }
         .btn-undo { background-color: #e6b800; color: #000;}
+
+        /* 历史档案弹窗 */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 100; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: #1a1a1a; border: 1px solid #d4af37; border-radius: 8px;
+            width: 85%; max-height: 70%; display: flex; flex-direction: column;
+        }
+        .modal-header { padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
+        .modal-title { color: #d4af37; font-size: 16px; font-weight: bold;}
+        .btn-close { background: transparent; border: none; color: #ff4444; font-size: 18px; font-weight: bold;}
+        
+        .modal-body { padding: 10px; overflow-y: auto; flex: 1; }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px; background: #222; border: 1px solid #444; border-radius: 4px; margin-bottom: 8px;
+        }
+        .history-info { flex: 1; }
+        .history-name { font-size: 14px; color: #fff; margin-bottom: 4px;}
+        .history-detail { font-size: 12px; color: #888; }
+        .history-actions { display: flex; gap: 6px; }
+        .btn-load { background: #00ffff; color: #000; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
+        .btn-del { background: #ff4444; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; font-weight: bold; }
+
+        .modal-footer { padding: 10px; border-top: 1px solid #333; text-align: center; }
+        .btn-save-archive { background: #d4af37; color: #000; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; width: 100%; font-size: 14px;}
         
         ::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(自动保存版 V6.0)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(档案管理版 V6.1)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -192,7 +222,7 @@
         <div class="pair-row">
             <button class="btn-pair bp" onclick="recordPair('BP')">庄对</button>
             <button class="btn-pair pp" onclick="recordPair('PP')">闲对</button>
-            <button class="btn-reset" onclick="resetShoe()">重置牌靴</button>
+            <button class="btn-archive" onclick="openArchive()">历史档案</button>
         </div>
 
         <div class="action-row">
@@ -203,16 +233,31 @@
         </div>
     </div>
 
+    <!-- 历史档案弹窗 -->
+    <div class="modal-overlay" id="archive-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">牌靴档案管理</div>
+                <button class="btn-close" onclick="closeArchive()">✕</button>
+            </div>
+            <div class="modal-body" id="history-list">
+                <!-- 历史记录列表 -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let history = [];
         let totalCards = 416;
         let cardHistory = []; 
         let deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
 
-        // 初始化
         window.onload = function() { 
             initDeckPanel();
-            loadData(); // 尝试加载历史数据
+            loadData(); 
             updateUI(); 
         };
 
@@ -226,15 +271,13 @@
             panel.innerHTML = html;
         }
 
-        // 保存数据到本地
         function saveData() {
             const data = { history, totalCards, cardHistory, deckCount };
-            localStorage.setItem('baccarat_v3_data', JSON.stringify(data));
+            localStorage.setItem('baccarat_v3_current', JSON.stringify(data));
         }
 
-        // 从本地加载数据
         function loadData() {
-            const saved = localStorage.getItem('baccarat_v3_data');
+            const saved = localStorage.getItem('baccarat_v3_current');
             if (saved) {
                 try {
                     const data = JSON.parse(saved);
@@ -243,18 +286,6 @@
                     cardHistory = data.cardHistory || [];
                     deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                 } catch(e) { console.log("加载数据失败"); }
-            }
-        }
-
-        // 重置牌靴
-        function resetShoe() {
-            if (confirm("确定要重置整靴吗？当前所有记录将被清空！")) {
-                history = [];
-                totalCards = 416;
-                cardHistory = []; 
-                deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                localStorage.removeItem('baccarat_v3_data'); // 清除本地存储
-                updateUI();
             }
         }
 
@@ -311,7 +342,6 @@
             document.getElementById('stat-t').innerText = t;
             document.getElementById('stat-cards').innerText = totalCards;
 
-            // 更新每种牌的剩余数量
             for (let i = 1; i <= 9; i++) {
                 document.getElementById(`deck-val-${i}`).innerText = deckCount[i];
             }
@@ -412,7 +442,87 @@
                 }
                 grid.appendChild(colDiv);
             }
-            document.getElementById('bead-scroll').scrollLeft = document.getElementById('bead-scroll').scrollLeft; 
+        }
+
+        // 档案功能
+        function openArchive() {
+            renderArchiveList();
+            document.getElementById('archive-modal').style.display = 'flex';
+        }
+
+        function closeArchive() {
+            document.getElementById('archive-modal').style.display = 'none';
+        }
+
+        function saveCurrentShoeToArchive() {
+            if (history.length === 0 && cardHistory.length === 0) {
+                alert("当前牌靴为空，无需保存！");
+                return;
+            }
+            let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
+            let name = prompt("请为此牌靴命名（如：第一局）：", "牌靴记录 " + (archives.length + 1));
+            if (!name) return;
+
+            let newArchive = {
+                id: Date.now().toString(),
+                name: name,
+                time: new Date().toLocaleString(),
+                data: { history, totalCards, cardHistory, deckCount }
+            };
+            archives.unshift(newArchive); // 放在最前面
+            localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
+            alert("保存成功！");
+            renderArchiveList();
+        }
+
+        function renderArchiveList() {
+            let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
+            const list = document.getElementById('history-list');
+            if (archives.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#888; padding:20px;">暂无历史档案</div>';
+                return;
+            }
+
+            let html = '';
+            archives.forEach(item => {
+                let totalRounds = item.data.history.length;
+                html += `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-name">${item.name}</div>
+                            <div class="history-detail">时间: ${item.time} | 局数: ${totalRounds}局</div>
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn-load" onclick="loadArchive('${item.id}')">读取</button>
+                            <button class="btn-del" onclick="deleteArchive('${item.id}')">删除</button>
+                        </div>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        function loadArchive(id) {
+            if (!confirm("读取档案将覆盖当前牌靴，确定吗？")) return;
+            let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
+            let target = archives.find(a => a.id === id);
+            if (target) {
+                history = JSON.parse(JSON.stringify(target.data.history));
+                totalCards = target.data.totalCards;
+                cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory));
+                deckCount = JSON.parse(JSON.stringify(target.data.deckCount));
+                saveData();
+                updateUI();
+                closeArchive();
+            }
+        }
+
+        function deleteArchive(id) {
+            if (!confirm("确定要删除此档案吗？")) return;
+            let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
+            archives = archives.filter(a => a.id !== id);
+            localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
+            renderArchiveList();
         }
     </script>
 </body>
