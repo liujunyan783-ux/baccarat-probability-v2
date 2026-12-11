@@ -172,7 +172,7 @@
     <div id="toast-msg"></div>
 
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(三合一融合版 V9.2)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(极速学习版 V9.3)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -286,6 +286,7 @@
         </div>
     </div>
 
+    <!-- 数据档案弹窗（新增 AI 训练 Tab） -->
     <div class="modal-overlay" id="archive-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -295,16 +296,25 @@
             <div class="modal-tabs">
                 <div class="modal-tab active" id="tab-list" onclick="switchModalTab('list')">历史档案</div>
                 <div class="modal-tab" id="tab-data" onclick="switchModalTab('data')">备份与恢复</div>
+                <div class="modal-tab" id="tab-train" onclick="switchModalTab('train')">AI 强化训练</div>
             </div>
+            
             <div class="modal-body" id="history-list-view">
                 <div id="history-list"></div>
                 <button class="btn-save-archive" id="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
             </div>
+            
             <div class="modal-body" id="data-view" style="display: none;">
                 <p style="color:#888; font-size:12px; margin-bottom:10px;">提示：换手机或重装APP时，先在此处“生成备份代码”并复制保存到微信。换机后，粘贴代码点击“恢复数据”即可还原全部记录。</p>
                 <textarea id="migration-code" class="data-area" placeholder="点击下方按钮生成备份代码，或在此处粘贴您的备份代码..."></textarea>
                 <button class="btn-action-data" onclick="generateBackupCode()">生成并复制备份代码</button>
                 <button class="btn-action-data" style="background:#00ffff;" onclick="restoreFromBackupCode()">读取代码并恢复全部数据</button>
+            </div>
+
+            <div class="modal-body" id="train-view" style="display: none;">
+                <p style="color:#ff9900; font-size:12px; margin-bottom:10px;">提示：粘贴系统生成的推演数据（如：B,P,T,B...），点击开始训练，AI 会在后台自动模拟这 660 局的推演，极大提升 AI 的实战权重！</p>
+                <textarea id="train-data" class="data-area" placeholder="在此粘贴推演数据序列..."></textarea>
+                <button class="btn-action-data" style="background:#ff9900; color:#000;" onclick="startAITraining()">开始极速推演学习</button>
             </div>
         </div>
     </div>
@@ -326,14 +336,9 @@
         let confirmResetRoad = false;
         let confirmResetAll = false;
 
-        // 核心数学与经验策略大脑，最高 15，最低 5
         let aiBrain = {
-            "马尔可夫": 10,
-            "条件概率": 10,
-            "算牌贝叶斯": 10,
-            "断龙模型": 10,
-            "单双跳形态": 10,
-            "顺势短龙": 10
+            "马尔可夫": 10, "条件概率": 10, "算牌贝叶斯": 10, 
+            "断龙模型": 10, "单双跳形态": 10, "顺势短龙": 10
         };
 
         function showToast(msg, color = "#00ffff") {
@@ -467,7 +472,6 @@
             else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
             else if (currentPrediction === "观望") { isHit = true; }
 
-            // AI 严格学习：对 +2，错 -4，限制在 5~15 分
             if (currentStrategy && currentPrediction !== "观望") {
                 if (isHit) {
                     hitCount++; 
@@ -643,7 +647,7 @@
             renderRoads(); renderPlayedArea(); 
         }
 
-        // === V9.2 终极三合一融合算法 ===
+        // === V9.2 终极三合一融合算法（前端表现层） ===
         function calculateNextPrediction() {
             if (history.length >= MAX_ROUNDS) return;
 
@@ -654,7 +658,7 @@
 
             let activeStrategies = [];
 
-            // 1. 经验猜路（形态学）
+            // 1. 经验猜路
             if (cleanHistory.length >= 2) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
@@ -679,14 +683,12 @@
                 }
             }
 
-            // 2. 数理统计模型
-            // 算牌贝叶斯修正
+            // 2. 数理统计
             let mathB = parseFloat(document.getElementById('prob-b').innerText);
             let mathP = parseFloat(document.getElementById('prob-p').innerText);
             if (mathB - mathP > 1.0) activeStrategies.push({ pred: "庄", name: "算牌贝叶斯" });
             if (mathP - mathB > 1.0) activeStrategies.push({ pred: "闲", name: "算牌贝叶斯" });
 
-            // 马尔可夫状态转移
             if (cleanHistory.length >= 5) {
                 let bAfterB = 0, pAfterB = 0, bAfterP = 0, pAfterP = 0;
                 for (let i = 1; i < cleanHistory.length; i++) {
@@ -700,7 +702,6 @@
                 if (last === 'P' && bAfterP > pAfterP) activeStrategies.push({ pred: "庄", name: "马尔可夫" });
             }
 
-            // 条件概率
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
@@ -713,11 +714,8 @@
                 if (last === 'P' && prev === 'P' && bAfterPP > pAfterPP) activeStrategies.push({ pred: "庄", name: "条件概率" });
             }
 
-            if (activeStrategies.length === 0) {
-                currentPrediction = "观望"; currentStrategy = "无符合形态"; return;
-            }
+            if (activeStrategies.length === 0) { currentPrediction = "观望"; currentStrategy = "无符合形态"; return; }
 
-            // 3. AI 权重投票
             let votesB = 0, votesP = 0;
             let highestStrategyWeight = 0;
             activeStrategies.forEach(stg => {
@@ -727,7 +725,6 @@
                 if (weight > highestStrategyWeight) highestStrategyWeight = weight;
             });
 
-            // 抽水惩罚
             let penaltyB = 1.0; 
             if (currentCommMode === 'standard') penaltyB = 0.95; 
             if (currentCommMode === 'no6') penaltyB = 0.85;      
@@ -735,15 +732,11 @@
             if (currentCommMode === 'super') penaltyB = 0.85;    
             votesB = votesB * penaltyB;
 
-            // === 强制观望机制 ===
             let diff = Math.abs(votesB - votesP);
             if (votesB === votesP || highestStrategyWeight < 10 || diff < 2.0) {
-                currentPrediction = "观望";
-                currentStrategy = highestStrategyWeight < 10 ? "AI防冷" : "分歧观望";
-                return;
+                currentPrediction = "观望"; currentStrategy = highestStrategyWeight < 10 ? "AI防冷" : "分歧观望"; return;
             }
 
-            // 判定方向
             let finalPred = votesB > votesP ? "庄" : "闲";
             let dominantStrategy = activeStrategies.find(s => s.pred === finalPred && aiBrain[s.name] === highestStrategyWeight);
             currentPrediction = finalPred;
@@ -802,14 +795,129 @@
             area.scrollLeft = area.scrollWidth;
         }
 
+        // --- AI 极速强化训练核心 ---
+        function startAITraining() {
+            let rawStr = document.getElementById('train-data').value.trim();
+            if (!rawStr) { showToast("请先粘贴推演数据序列！", "#ff4444"); return; }
+
+            // 清理数据，提取出 B, P, T 序列
+            let sequence = rawStr.replace(/[^BPTbpt]/g, '').toUpperCase().split('');
+            if (sequence.length < 10) { showToast("数据太短或格式有误！", "#ff4444"); return; }
+
+            // 备份当前大脑，以便用纯净大脑学习
+            let tempBrain = { "马尔可夫": 10, "条件概率": 10, "算牌贝叶斯": 10, "断龙模型": 10, "单双跳形态": 10, "顺势短龙": 10 };
+            let tempHistory = []; // 模拟用的历史记录
+            let trainedHits = 0, trainedBets = 0;
+
+            // 开始循环推演
+            for (let i = 0; i < sequence.length; i++) {
+                let actualResult = sequence[i];
+                
+                // 1. 利用当前临时 AI 大脑进行预测 (核心算法逻辑)
+                let cleanHistory = tempHistory.filter(t => t !== 'T'); 
+                let activeStrategies = [];
+                
+                if (cleanHistory.length >= 2) {
+                    let last = cleanHistory[cleanHistory.length - 1];
+                    let prev = cleanHistory[cleanHistory.length - 2];
+                    let streak = 1;
+                    for (let j = cleanHistory.length - 2; j >= 0; j--) { if (cleanHistory[j] === last) streak++; else break; }
+                    if (streak >= 4) activeStrategies.push({ pred: last === 'B' ? "P" : "B", name: "断龙模型" });
+                    else if (streak >= 2) activeStrategies.push({ pred: last === 'B' ? "B" : "P", name: "顺势短龙" });
+                    if (cleanHistory.length >= 3) {
+                        let prev2 = cleanHistory[cleanHistory.length - 3];
+                        if (last !== prev && prev !== prev2 && last === prev2) activeStrategies.push({ pred: last === 'B' ? "P" : "B", name: "单双跳形态" });
+                    }
+                    if (cleanHistory.length >= 4) {
+                        let prev2 = cleanHistory[cleanHistory.length - 3];
+                        let prev3 = cleanHistory[cleanHistory.length - 4];
+                        if (last === prev && prev2 === prev3 && last !== prev2) activeStrategies.push({ pred: last === 'B' ? "P" : "B", name: "单双跳形态" });
+                    }
+                }
+                
+                if (cleanHistory.length >= 5) {
+                    let bAfterB = 0, pAfterB = 0, bAfterP = 0, pAfterP = 0;
+                    for (let j = 1; j < cleanHistory.length; j++) {
+                        if (cleanHistory[j-1] === 'B') { if (cleanHistory[j] === 'B') bAfterB++; else pAfterB++; } 
+                        else { if (cleanHistory[j] === 'B') bAfterP++; else pAfterP++; }
+                    }
+                    let last = cleanHistory[cleanHistory.length - 1];
+                    if (last === 'B' && bAfterB > pAfterB) activeStrategies.push({ pred: "B", name: "马尔可夫" });
+                    if (last === 'B' && pAfterB > bAfterB) activeStrategies.push({ pred: "P", name: "马尔可夫" });
+                    if (last === 'P' && pAfterP > bAfterP) activeStrategies.push({ pred: "P", name: "马尔可夫" });
+                    if (last === 'P' && bAfterP > pAfterP) activeStrategies.push({ pred: "B", name: "马尔可夫" });
+                }
+
+                if (cleanHistory.length >= 3) {
+                    let last = cleanHistory[cleanHistory.length - 1];
+                    let prev = cleanHistory[cleanHistory.length - 2];
+                    let bAfterBB = 0, pAfterBB = 0, bAfterPP = 0, pAfterPP = 0;
+                    for (let j = 2; j < cleanHistory.length; j++) {
+                        if (cleanHistory[j-2] === 'B' && cleanHistory[j-1] === 'B') { if (cleanHistory[j] === 'B') bAfterBB++; else pAfterBB++; }
+                        if (cleanHistory[j-2] === 'P' && cleanHistory[j-1] === 'P') { if (cleanHistory[j] === 'B') bAfterPP++; else pAfterPP++; }
+                    }
+                    if (last === 'B' && prev === 'B' && pAfterBB > bAfterBB) activeStrategies.push({ pred: "P", name: "条件概率" });
+                    if (last === 'P' && prev === 'P' && bAfterPP > pAfterPP) activeStrategies.push({ pred: "B", name: "条件概率" });
+                }
+
+                let votesB = 0, votesP = 0;
+                let highestWeight = 0;
+                activeStrategies.forEach(stg => {
+                    let weight = tempBrain[stg.name] || 10;
+                    if (stg.pred === "B") votesB += weight;
+                    if (stg.pred === "P") votesP += weight;
+                    if (weight > highestWeight) highestWeight = weight;
+                });
+
+                // 训练时默认标准5%抽水
+                votesB = votesB * 0.95;
+                
+                let pred = "观望";
+                let diff = Math.abs(votesB - votesP);
+                if (votesB !== votesP && highestWeight >= 10 && diff >= 2.0) {
+                    pred = votesB > votesP ? "B" : "P";
+                }
+
+                // 对比结果，修正权重
+                if (pred !== "观望" && actualResult !== 'T') {
+                    trainedBets++;
+                    let isHit = (pred === "B" && actualResult === "B") || (pred === "P" && actualResult === "P");
+                    if (isHit) {
+                        trainedHits++;
+                        let dominantStrategy = activeStrategies.find(s => s.pred === pred && tempBrain[s.name] === highestWeight);
+                        let sName = dominantStrategy ? dominantStrategy.name : activeStrategies[0].name;
+                        tempBrain[sName] = Math.min(15, tempBrain[sName] + 2);
+                    } else {
+                        let dominantStrategy = activeStrategies.find(s => s.pred === pred && tempBrain[s.name] === highestWeight);
+                        let sName = dominantStrategy ? dominantStrategy.name : activeStrategies[0].name;
+                        tempBrain[sName] = Math.max(5, tempBrain[sName] - 4);
+                    }
+                }
+
+                // 将真实结果压入临时历史
+                tempHistory.push(actualResult);
+            }
+
+            // 训练结束，将进化后的大脑覆盖到主数据中
+            aiBrain = tempBrain;
+            saveData();
+            renderUI();
+            
+            let finalAcc = trainedBets > 0 ? ((trainedHits / trainedBets) * 100).toFixed(1) : 0;
+            showToast(`极速训练完成！\n共学习 ${sequence.length} 局\n实战命中率: ${finalAcc}%`, "#ffd700");
+        }
+
         // --- 档案与备份 ---
         function switchModalTab(tab) {
             if (tab === 'list') {
-                document.getElementById('tab-list').classList.add('active'); document.getElementById('tab-data').classList.remove('active');
-                document.getElementById('history-list-view').style.display = 'block'; document.getElementById('data-view').style.display = 'none';
+                document.getElementById('tab-list').classList.add('active'); document.getElementById('tab-data').classList.remove('active'); document.getElementById('tab-train').classList.remove('active');
+                document.getElementById('history-list-view').style.display = 'block'; document.getElementById('data-view').style.display = 'none'; document.getElementById('train-view').style.display = 'none';
+            } else if (tab === 'data') {
+                document.getElementById('tab-list').classList.remove('active'); document.getElementById('tab-data').classList.add('active'); document.getElementById('tab-train').classList.remove('active');
+                document.getElementById('history-list-view').style.display = 'none'; document.getElementById('data-view').style.display = 'block'; document.getElementById('train-view').style.display = 'none';
             } else {
-                document.getElementById('tab-list').classList.remove('active'); document.getElementById('tab-data').classList.add('active');
-                document.getElementById('history-list-view').style.display = 'none'; document.getElementById('data-view').style.display = 'block';
+                document.getElementById('tab-list').classList.remove('active'); document.getElementById('tab-data').classList.remove('active'); document.getElementById('tab-train').classList.add('active');
+                document.getElementById('history-list-view').style.display = 'none'; document.getElementById('data-view').style.display = 'none'; document.getElementById('train-view').style.display = 'block';
             }
         }
         
@@ -817,53 +925,33 @@
             let allData = { current: localStorage.getItem('baccarat_v3_current'), archives: localStorage.getItem('baccarat_v3_archives') };
             let code = btoa(encodeURIComponent(JSON.stringify(allData)));
             document.getElementById('migration-code').value = code;
-            const textarea = document.getElementById('migration-code'); 
-            textarea.select(); 
-            
-            try {
-                document.execCommand('copy');
-                showToast("备份代码已复制！请保存到微信。", "#00ffff");
-            } catch (err) {
-                showToast("请长按输入框手动复制！", "#ff9900");
-            }
+            const textarea = document.getElementById('migration-code'); textarea.select(); 
+            try { document.execCommand('copy'); showToast("备份代码已复制！", "#00ffff"); } catch (err) { showToast("请长按输入框手动复制！", "#ff9900"); }
         }
         
         function restoreFromBackupCode() {
             let rawCode = document.getElementById('migration-code').value.trim();
             if (!rawCode) { showToast("请先粘贴备份代码！", "#ff4444"); return; }
-            
             let cleanCode = rawCode.replace(/[^A-Za-z0-9+/=]/g, '');
-            
             try {
                 let jsonStr = decodeURIComponent(atob(cleanCode));
                 let allData = JSON.parse(jsonStr);
-                
                 if (allData.current) localStorage.setItem('baccarat_v3_current', allData.current);
                 if (allData.archives) localStorage.setItem('baccarat_v3_archives', allData.archives);
-                
-                loadData();
-                if(history.length < MAX_ROUNDS) calculateNextPrediction();
-                renderUI();
-                closeArchive();
+                loadData(); if(history.length < MAX_ROUNDS) calculateNextPrediction(); renderUI(); closeArchive();
                 showToast("数据恢复成功！", "#00ffff");
-                
-            } catch(e) { 
-                showToast("代码有误或已损坏，请检查是否完整复制！", "#ff4444"); 
-            }
+            } catch(e) { showToast("代码有误或已损坏！", "#ff4444"); }
         }
         
         function openArchive() { switchModalTab('list'); renderArchiveList(); document.getElementById('archive-modal').style.display = 'flex'; }
         function closeArchive() { document.getElementById('archive-modal').style.display = 'none'; }
         function saveCurrentShoeToArchive() {
-            if (history.length === 0 && cardHistory.length === 0) {
-                showToast("当前数据为空！", "#ff4444"); return;
-            }
+            if (history.length === 0 && cardHistory.length === 0) { showToast("当前数据为空！", "#ff4444"); return; }
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let now = new Date();
             let name = "牌靴 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0');
             let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiBrain } };
-            archives.unshift(newArchive); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
-            renderArchiveList();
+            archives.unshift(newArchive); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives)); renderArchiveList();
             showToast("保存成功！", "#00ffff");
         }
         function renderArchiveList() {
@@ -880,14 +968,11 @@
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let target = archives.find(a => a.id === id);
             if (target) {
-                history = JSON.parse(JSON.stringify(target.data.history || []));
-                predictionHistory = JSON.parse(JSON.stringify(target.data.predictionHistory || []));
+                history = JSON.parse(JSON.stringify(target.data.history || [])); predictionHistory = JSON.parse(JSON.stringify(target.data.predictionHistory || []));
                 hitCount = target.data.hitCount || 0; totalCards = target.data.totalCards || 416;
-                cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || []));
-                deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
+                cardHistory = JSON.parse(JSON.stringify(target.data.cardHistory || [])); deckCount = JSON.parse(JSON.stringify(target.data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 }));
                 aiBrain = JSON.parse(JSON.stringify(target.data.aiBrain || { "马尔可夫": 10, "条件概率": 10, "算牌贝叶斯": 10, "断龙模型": 10, "单双跳形态": 10, "顺势短龙": 10 }));
-                calculateNextPrediction(); 
-                saveData(); renderUI(); closeArchive();
+                calculateNextPrediction(); saveData(); renderUI(); closeArchive();
             }
         }
         function deleteArchive(id) {
