@@ -112,6 +112,11 @@
         .btn-reset:active { background: #555; }
         .btn-reset-all { border-color: #ff4444; color: #ff4444; background: #331111; }
         .btn-burn { border-color: #00ffff; color: #00ffff; background: #113333; }
+        
+        /* 抽水模式选择行 */
+        .comm-row { display: flex; gap: 4px; margin-bottom: 6px; }
+        .btn-comm { flex: 1; padding: 6px 0; border-radius: 6px; border: 1px solid #555; font-size: 11px; background: transparent; color: #888; transition: all 0.3s;}
+        .btn-comm.active { border-color: #00ffff; color: #00ffff; background: #003333; box-shadow: 0 0 5px rgba(0,255,255,0.3); }
 
         .pair-row { display: flex; gap: 4px; margin-bottom: 6px; }
         .btn-pair { flex: 1; padding: 10px 0; border-radius: 6px; border: 1px solid #555; font-size: 15px; background: transparent; color: #fff; font-weight: bold;}
@@ -126,10 +131,8 @@
         .btn-tie { background-color: #008800; }
         .btn-undo { background-color: #e6b800; color: #000;}
         
-        /* 达到66局后按钮变灰 */
         .btn-act.disabled, .btn-pair.disabled { opacity: 0.3; pointer-events: none; }
 
-        /* 弹窗 */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;}
         .modal-content { background: #1a1a1a; border: 1px solid #d4af37; border-radius: 8px; width: 90%; max-height: 85%; display: flex; flex-direction: column;}
         .modal-header { padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
@@ -159,7 +162,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(周期记忆版 V8.0)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(抽水模式版 V8.2)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -174,7 +177,6 @@
         <span class="ai-status" id="ai-status">AI分析中</span>
     </div>
 
-    <!-- 统计栏，局数限制 66 -->
     <div class="stats-panel">
         <div class="stat-item">局数<br><span class="stat-val" id="stat-total" style="color:#ffd700;">0 / 66</span></div>
         <div class="stat-item">庄<br><span class="stat-val" id="stat-b">0</span></div>
@@ -217,10 +219,17 @@
             <button class="key-btn btn-clear" style="width: 50px;" onclick="undoCard()">退<br>牌</button>
         </div>
 
+        <!-- 抽水模式选择 -->
+        <div class="comm-row">
+            <button class="btn-comm active" id="comm-standard" onclick="setCommMode('standard')">标准(5%)</button>
+            <button class="btn-comm" id="comm-no6" onclick="setCommMode('no6')">免佣(6点半水)</button>
+            <button class="btn-comm" id="comm-no7" onclick="setCommMode('no7')">免佣(7点半水)</button>
+            <button class="btn-comm" id="comm-super" onclick="setCommMode('super')">极氪(庄赢抽10%)</button>
+        </div>
+
         <div class="reset-row">
             <button class="btn-reset" onclick="openArchive()">数据档案</button>
             <button class="btn-reset btn-burn" onclick="openBurnModal()">开局削牌</button>
-            <!-- 改成换靴，保留 AI 记忆 -->
             <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">换靴清空(留AI)</button>
             <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">彻底重置</button>
         </div>
@@ -294,7 +303,7 @@
     </div>
 
     <script>
-        const MAX_ROUNDS = 66; // 设定每靴局数
+        const MAX_ROUNDS = 66; 
 
         let history = [];
         let predictionHistory = []; 
@@ -307,8 +316,12 @@
         let currentStrategy = ""; 
         
         let consecutiveErrors = 0;
+        let consecutiveSamePred = 0;
+        let lastPrediction = "";
 
-        // AI权重会被永久保存在本地，换靴不清空
+        // 抽水模式默认为标准
+        let currentCommMode = 'standard';
+
         let aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
 
         let confirmResetRoad = false;
@@ -330,7 +343,7 @@
         }
 
         function saveData() {
-            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights, consecutiveErrors };
+            const data = { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiWeights, consecutiveErrors, currentCommMode };
             localStorage.setItem('baccarat_v3_current', JSON.stringify(data));
         }
 
@@ -343,17 +356,31 @@
                     hitCount = data.hitCount || 0; totalCards = data.totalCards !== undefined ? data.totalCards : 416;
                     cardHistory = data.cardHistory || []; deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                     consecutiveErrors = data.consecutiveErrors || 0;
+                    currentCommMode = data.currentCommMode || 'standard';
                     
                     let defWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
                     if (data.aiWeights) {
                         for (let key in defWeights) { if (data.aiWeights[key] === undefined) data.aiWeights[key] = 10; }
                         aiWeights = data.aiWeights;
                     } else { aiWeights = defWeights; }
+
+                    setCommMode(currentCommMode, true); // 恢复UI
                 } catch(e) {}
             }
         }
 
-        // --- 削牌逻辑 ---
+        // 切换抽水模式
+        function setCommMode(mode, isInit = false) {
+            currentCommMode = mode;
+            ['standard', 'no6', 'no7', 'super'].forEach(m => {
+                document.getElementById(`comm-${m}`).classList.remove('active');
+            });
+            let btnId = mode === 'standard' ? 'comm-standard' : (mode === 'no6' ? 'comm-no6' : (mode === 'no7' ? 'comm-no7' : 'comm-super'));
+            document.getElementById(btnId).classList.add('active');
+
+            if (!isInit) { saveData(); updateUI(); }
+        }
+
         function openBurnModal() { 
             if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
             document.getElementById('burn-modal').style.display = 'flex'; 
@@ -384,14 +411,14 @@
             alert(`已削牌：明牌${displayName}，暗牌${numToBurn}张。共扣除 ${totalToDeduct} 张牌。`);
         }
 
-        // --- 重置功能 ---
-        // 换靴：清空牌局记录和牌池，但【保留 AI 权重记忆】
         function resetRoad() {
             let btn = document.getElementById('btn-reset-road');
             if (!confirmResetRoad) {
                 confirmResetRoad = true; btn.innerText = "确认换靴?"; btn.style.background = "#ff4444";
                 setTimeout(() => { confirmResetRoad = false; btn.innerText = "换靴清空(留AI)"; btn.style.background = "#332b11"; }, 3000);
             } else {
+                if (history.length > 0) { autoSaveCurrentShoe(); }
+
                 history = []; predictionHistory = []; hitCount = 0; consecutiveErrors = 0;
                 totalCards = 416; cardHistory = []; 
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
@@ -401,7 +428,21 @@
             }
         }
 
-        // 彻底重置：清空所有记录，且清空 AI 的学习记忆
+        function autoSaveCurrentShoe() {
+            let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
+            let now = new Date();
+            let name = "自动存档 " + (now.getMonth()+1) + "月" + now.getDate() + "日 " + now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0') + " (" + history.length + "局)";
+            
+            let newArchive = { 
+                id: Date.now().toString(), 
+                name: name, 
+                time: now.toLocaleString(), 
+                data: { history: [...history], predictionHistory: [...predictionHistory], hitCount, totalCards, cardHistory: [...cardHistory], deckCount: {...deckCount}, aiWeights: {...aiWeights} } 
+            };
+            archives.unshift(newArchive); 
+            localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
+        }
+
         function resetAll() {
             let btn = document.getElementById('btn-reset-all');
             if (!confirmResetAll) {
@@ -416,7 +457,6 @@
             }
         }
 
-        // --- 核心逻辑 ---
         function recordResult(type) {
             if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
 
@@ -517,10 +557,8 @@
                 if(item === 'T') t++;
             });
             
-            // 局数显示为 x / 66
             document.getElementById('stat-total').innerText = history.length + " / " + MAX_ROUNDS;
             
-            // 达到66局锁定按钮
             if (history.length >= MAX_ROUNDS) {
                 document.getElementById('btn-b').classList.add('disabled');
                 document.getElementById('btn-p').classList.add('disabled');
@@ -538,7 +576,7 @@
                 document.getElementById('btn-t').classList.remove('disabled');
                 document.getElementById('btn-bp').classList.remove('disabled');
                 document.getElementById('btn-pp').classList.remove('disabled');
-                calculatePrediction(45.86, 44.62); // 占位，真实在下面
+                calculatePrediction(45.86, 44.62); 
             }
 
             document.getElementById('stat-b').innerText = b;
@@ -604,38 +642,20 @@
             }
 
             let votesB = 0, votesP = 0, strategyUsed = "路算结合";
-
             let probDiff = mathB - mathP;
-            if (probDiff > 1.5) votesB += 1.5;
-            else if (probDiff < -1.5) votesP += 1.5;
-            if (probDiff > 3.0) votesB += 2.0;
-            if (probDiff < -3.0) votesP += 2.0;
 
-            if (cleanHistory.length >= 3) {
-                let bigRoadGrid = generateBigRoadGrid();
-                const getLastPoint = (startCol, startRow) => {
-                    let c = bigRoadGrid.length - 1;
-                    while(c >= startCol) {
-                        for(let r = 5; r >= startRow; r--) {
-                            if(bigRoadGrid[c] && bigRoadGrid[c][r]) {
-                                let above = (bigRoadGrid[c] && bigRoadGrid[c][r-1]) ? true : false;
-                                let left  = (bigRoadGrid[c-1] && bigRoadGrid[c-1][r]) ? true : false;
-                                return above === left ? 'R' : 'B';
-                            }
-                        }
-                        c--;
-                    }
-                    return null;
-                };
-                let p1 = getLastPoint(2, 1), p2 = getLastPoint(3, 2), p3 = getLastPoint(4, 3);
-                let redCount = (p1==='R'?1:0) + (p2==='R'?1:0) + (p3==='R'?1:0);
-                let blueCount = (p1==='B'?1:0) + (p2==='B'?1:0) + (p3==='B'?1:0);
-                
-                let last = cleanHistory[cleanHistory.length - 1];
-                if (redCount >= 2) { if(last === 'B') votesB += 1; else votesP += 1; } 
-                else if (blueCount >= 2) { if(last === 'B') votesP += 1; else votesB += 1; }
-            }
+            // === 根据抽水模式调整庄的权重惩罚 ===
+            let penaltyB = 1.0; 
+            if (currentCommMode === 'standard') penaltyB = 0.95; // 标准抽5%
+            if (currentCommMode === 'no6') penaltyB = 0.85;      // 6点半水，期望严重折损
+            if (currentCommMode === 'no7') penaltyB = 0.90;      // 7点半水，折损稍小
+            if (currentCommMode === 'super') penaltyB = 0.85;    // 庄赢任何点抽10%
 
+            // 1. 算牌倾向
+            if (probDiff > 2.5) votesB += 1.5 * penaltyB;
+            else if (probDiff < -2.5) votesP += 1.5;
+
+            // 2. 路单趋势
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
@@ -645,27 +665,51 @@
                 for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
 
                 if (last === prev && prev === prev2) {
-                    if (streak === 3) { if(last === 'B') votesB += 1; else votesP += 1; } 
-                    else if (streak >= 4) { if(last === 'B') votesP += 0.5; else votesB += 0.5; }
+                    if (streak === 3) { if(last === 'B') votesB += 1.5 * penaltyB; else votesP += 1.5; } 
+                    else if (streak >= 4) { if(last === 'B') votesP += 1; else votesB += 1 * penaltyB; }
                 }
                 else if (last !== prev && prev !== prev2 && last === prev2) {
-                    if(last === 'B') votesP += 1; else votesB += 1;
+                    if(last === 'B') votesP += 1; else votesB += 1 * penaltyB;
                 } 
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
-                        if(last === 'B') votesP += 1; else votesB += 1;
+                        if(last === 'B') votesP += 1; else votesB += 1 * penaltyB;
                     }
                 }
             }
 
-            if (votesB > votesP && votesB - votesP >= 1.0) currentPrediction = "庄";
-            else if (votesP > votesB && votesP - votesB >= 1.0) currentPrediction = "闲";
-            else { currentPrediction = "观望"; strategyUsed = "信号冲突或模糊"; }
+            // 如果庄闲票数差极小，强制平票
+            if (Math.abs(votesB - votesP) < 0.5) {
+                votesB = 0; votesP = 0;
+            }
 
-            if (votesB > 2 && probDiff > 1.5) strategyUsed = "路算共振看庄";
-            if (votesP > 2 && probDiff < -1.5) strategyUsed = "路算共振看闲";
+            // 决策
+            let pred = "观望";
+            if (votesB >= 1.2 && votesB > votesP) {
+                pred = "庄";
+                strategyUsed = "庄优(已扣水)";
+            } else if (votesP >= 1.2 && votesP > votesB) {
+                pred = "闲";
+                strategyUsed = "闲优";
+            }
 
+            // 防死推防守
+            if (pred !== "观望") {
+                if (pred === lastPrediction) {
+                    consecutiveSamePred++;
+                    if (consecutiveSamePred >= 3) {
+                        pred = "观望";
+                        strategyUsed = "连续同向防守";
+                        consecutiveSamePred = 0; 
+                    }
+                } else {
+                    consecutiveSamePred = 1;
+                    lastPrediction = pred;
+                }
+            }
+
+            currentPrediction = pred;
             currentStrategy = strategyUsed;
             updatePredictionUI(Math.max(votesB, votesP) * 10);
         }
