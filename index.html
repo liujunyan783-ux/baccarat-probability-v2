@@ -21,13 +21,14 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
+        /* 预测提示框 */
         .prediction-box { 
             margin: 2px; padding: 6px; text-align: center; border-radius: 4px; font-size: 14px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
         }
         .pred-b { color: #ff4444; font-weight: bold; font-size: 16px; }
         .pred-p { color: #4444ff; font-weight: bold; font-size: 16px; }
-        .pred-o { color: #888; font-weight: bold; font-size: 16px; }
+        .pred-o { color: #888888; font-weight: bold; font-size: 16px; }
         .pred-reason { color: #888; font-size: 12px; }
         .ai-status { font-size: 10px; color: #00ffff; margin-left: 5px; border: 1px solid #00ffff; padding: 0 2px; border-radius: 2px;}
 
@@ -46,7 +47,7 @@
         .deck-label { font-size: 11px; color: #888; margin-bottom: 2px;}
         .deck-val { font-size: 13px; font-weight: bold; color: #d4af37; }
 
-        /* 珠盘路 (高度缩小释放空间给底部) */
+        /* 路单区 */
         .road-container { padding: 2px; background: #0a0a0a; flex: none; display: flex; flex-direction: column; gap: 2px;}
         .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 105px; overflow: hidden; width: 100%;}
         .road-title { 
@@ -63,7 +64,7 @@
         .road-col { display: flex; flex-direction: column; width: 20px; }
         .cell { 
             width: 20px; height: 20px; position: relative; display: flex; justify-content: center; align-items: center; 
-            font-weight: bold; font-size: 10px; box-sizing: border-box;
+            font-weight: bold; font-size: 11px; box-sizing: border-box;
         }
         .cell::before {
             content: ''; position: absolute; top: 1px; left: 1px; right: 1px; bottom: 1px;
@@ -78,9 +79,10 @@
         .cell.PP { color: #4444ff; } .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
         .cell.empty::before { display: none; }
         
+        /* 预测路单样式 */
         .cell.PRED_B { color: #ff8888; } .cell.PRED_B::before { border-color: #ff8888; border-style: dashed; }
         .cell.PRED_P { color: #8888ff; } .cell.PRED_P::before { border-color: #8888ff; border-style: dashed; }
-        .cell.PRED_观望 { color: #888888; } .cell.PRED_观望::before { border-color: #555; border-style: dotted; }
+        .cell.PRED_观望 { color: #ffd700; } .cell.PRED_观望::before { border-color: #ffd700; border-style: dotted; }
 
         .spacer { flex: 1; }
 
@@ -93,7 +95,7 @@
             padding: 1px 8px; border-radius: 10px; border: 1px solid #555; flex-shrink: 0;
         }
 
-        /* 底部操作区 (全面放大) */
+        /* 底部大按钮 */
         .footer { background: #222; padding: 6px 4px 25px 4px; border-top: 2px solid #444; flex: none;}
         
         .input-area { display: flex; gap: 4px; margin-bottom: 6px; }
@@ -102,16 +104,15 @@
         .key-btn:active { transform: translateY(2px); box-shadow: none; }
         .btn-clear { background: #551111; color: #ff4444; border-color: #882222; }
         
-        .pair-row { display: flex; gap: 4px; margin-bottom: 6px; }
-        .btn-pair { flex: 1; padding: 10px 0; border-radius: 6px; border: 1px solid #555; font-size: 15px; background: transparent; color: #fff; font-weight: bold;}
-        .btn-pair.bp { color: #ff4444; border-color: #ff4444; }
-        .btn-pair.pp { color: #4444ff; border-color: #4444ff; }
-        
-        /* 重置按钮区 */
         .reset-row { display: flex; gap: 4px; margin-bottom: 6px; }
         .btn-reset { flex: 1; padding: 8px 0; border-radius: 6px; border: 1px solid #d4af37; font-size: 14px; background: #332b11; color: #d4af37; font-weight: bold; transition: all 0.3s;}
         .btn-reset:active { background: #555; }
         .btn-reset-all { border-color: #ff4444; color: #ff4444; background: #331111; }
+
+        .pair-row { display: flex; gap: 4px; margin-bottom: 6px; }
+        .btn-pair { flex: 1; padding: 10px 0; border-radius: 6px; border: 1px solid #555; font-size: 15px; background: transparent; color: #fff; font-weight: bold;}
+        .btn-pair.bp { color: #ff4444; border-color: #ff4444; }
+        .btn-pair.pp { color: #4444ff; border-color: #4444ff; }
 
         .action-row { display: flex; gap: 4px; }
         .btn-act { flex: 1; padding: 15px 0; border: none; border-radius: 6px; font-size: 18px; font-weight: bold; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,0.5);}
@@ -148,7 +149,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(极简大按钮版 V6.7)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(提前预判版 V6.8)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -157,7 +158,7 @@
     </div>
 
     <div class="prediction-box" id="prediction-box">
-        <span>综合推荐：</span>
+        <span>预测下一局：</span>
         <span class="pred-o" id="pred-type">观望</span>
         <span class="pred-reason" id="pred-reason">(等待数据)</span>
         <span class="ai-status" id="ai-status">AI分析中</span>
@@ -204,11 +205,10 @@
             <button class="key-btn btn-clear" style="width: 50px;" onclick="undoCard()">退<br>牌</button>
         </div>
 
-        <!-- 功能性按钮：档案、重置路、重置靴 -->
         <div class="reset-row">
             <button class="btn-reset" onclick="openArchive()">数据档案</button>
-            <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">一键清空路单</button>
-            <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">重置整副牌靴</button>
+            <button class="btn-reset" id="btn-reset-road" onclick="resetRoad()">清空路单</button>
+            <button class="btn-reset btn-reset-all" id="btn-reset-all" onclick="resetAll()">重置牌靴</button>
         </div>
 
         <div class="pair-row">
@@ -232,14 +232,14 @@
             </div>
             <div class="modal-tabs">
                 <div class="modal-tab active" id="tab-list" onclick="switchModalTab('list')">历史档案</div>
-                <div class="modal-tab" id="tab-data" onclick="switchModalTab('data')">全量备份与恢复</div>
+                <div class="modal-tab" id="tab-data" onclick="switchModalTab('data')">备份与恢复</div>
             </div>
             <div class="modal-body" id="history-list-view">
                 <div id="history-list"></div>
                 <button class="btn-save-archive" id="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
             </div>
             <div class="modal-body" id="data-view" style="display: none;">
-                <p style="color:#888; font-size:12px; margin-bottom:10px;">提示：换手机或重装APP时，先在此处“生成备份代码”并复制保存。换机后，粘贴代码点击“恢复数据”即可还原全部记录。</p>
+                <p style="color:#888; font-size:12px; margin-bottom:10px;">提示：换手机或重装APP时，先在此处“生成备份代码”并复制保存到微信。换机后，粘贴代码点击“恢复数据”即可还原全部记录。</p>
                 <textarea id="migration-code" class="data-area" placeholder="点击下方按钮生成备份代码，或在此处粘贴您的备份代码..."></textarea>
                 <button class="btn-action-data" onclick="generateBackupCode()">生成并复制备份代码</button>
                 <button class="btn-action-data" style="background:#00ffff;" onclick="restoreFromBackupCode()">读取代码并恢复全部数据</button>
@@ -260,7 +260,6 @@
 
         let aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
 
-        // 重置状态标记
         let confirmResetRoad = false;
         let confirmResetAll = false;
 
@@ -300,21 +299,16 @@
             }
         }
 
-        // --- 重置功能 ---
         function resetRoad() {
             let btn = document.getElementById('btn-reset-road');
             if (!confirmResetRoad) {
                 confirmResetRoad = true;
-                btn.innerText = "确认清空路单?";
+                btn.innerText = "确认清空?";
                 btn.style.background = "#ff4444";
-                setTimeout(() => { confirmResetRoad = false; btn.innerText = "一键清空路单"; btn.style.background = "#332b11"; }, 3000);
+                setTimeout(() => { confirmResetRoad = false; btn.innerText = "清空路单"; btn.style.background = "#332b11"; }, 3000);
             } else {
-                history = [];
-                predictionHistory = [];
-                hitCount = 0;
-                confirmResetRoad = false;
-                btn.innerText = "一键清空路单";
-                btn.style.background = "#332b11";
+                history = []; predictionHistory = []; hitCount = 0;
+                confirmResetRoad = false; btn.innerText = "清空路单"; btn.style.background = "#332b11";
                 saveData(); updateUI();
             }
         }
@@ -323,23 +317,19 @@
             let btn = document.getElementById('btn-reset-all');
             if (!confirmResetAll) {
                 confirmResetAll = true;
-                btn.innerText = "确认重置整靴?";
+                btn.innerText = "确认重置?";
                 btn.style.background = "#ff4444";
-                setTimeout(() => { confirmResetAll = false; btn.innerText = "重置整副牌靴"; btn.style.background = "#331111"; }, 3000);
+                setTimeout(() => { confirmResetAll = false; btn.innerText = "重置牌靴"; btn.style.background = "#331111"; }, 3000);
             } else {
                 history = []; predictionHistory = []; hitCount = 0;
                 totalCards = 416; cardHistory = []; 
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                 aiWeights = { "顺势跟龙": 10, "单跳规律": 10, "双跳规律": 10, "算牌倾向": 10, "三路共振": 10, "状态转移": 10 };
-                
-                confirmResetAll = false;
-                btn.innerText = "重置整副牌靴";
-                btn.style.background = "#331111";
+                confirmResetAll = false; btn.innerText = "重置牌靴"; btn.style.background = "#331111";
                 saveData(); updateUI();
             }
         }
 
-        // --- 核心逻辑 ---
         function recordResult(type) {
             predictionHistory.push(currentPrediction);
             let isHit = false;
@@ -444,7 +434,6 @@
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "双跳规律" });
                 }
-                // 状态转移
                 let currentStreak = 1, checkType = last;
                 for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === checkType) currentStreak++; else break; }
                 let bTrans = 0, pTrans = 0, tempStreak = 1;
@@ -459,7 +448,6 @@
                         else if (pTrans > bTrans) possiblePredictions.push({ type: '闲', strategy: "状态转移" });
                     }
                 }
-                // 三路共振
                 let bigRoadGrid = generateBigRoadGrid();
                 const getLastPoint = (startCol, startRow) => {
                     let c = bigRoadGrid.length - 1;
@@ -483,7 +471,6 @@
                 else if (blueCount >= 2) possiblePredictions.push({ type: last === 'B' ? '闲' : '庄', strategy: "三路共振" });
             }
             
-            // 兜底策略修改：概率极度接近时，不要无脑推庄
             if (Math.abs(mathB - mathP) > 1.5) {
                 possiblePredictions.push({ type: mathB > mathP ? "庄" : "闲", strategy: "算牌倾向" });
             } else {
@@ -501,6 +488,7 @@
             currentStrategy = bestPrediction.strategy;
 
             let typeEl = document.getElementById('pred-type');
+            // 顶部文字显示保持庄/闲/观望
             typeEl.innerText = currentPrediction;
             typeEl.className = currentPrediction === '庄' ? 'pred-b' : (currentPrediction === '闲' ? 'pred-p' : 'pred-o');
             
@@ -531,8 +519,13 @@
         }
 
         function renderRoads() {
+            // 实际路单
             renderRoad(document.getElementById('bead-plate'), history);
-            renderRoad(document.getElementById('pred-plate'), predictionHistory);
+            
+            // 预测路单（注意：这里我们需要把【当前的预测】也画上去，让它提前出现）
+            // 我们复制一份历史预测数组，把当前预测加进末尾，为了渲染使用，不破坏原数组
+            let displayPredictionHistory = [...predictionHistory, currentPrediction];
+            renderRoad(document.getElementById('pred-plate'), displayPredictionHistory);
         }
 
         function renderRoad(grid, dataArray) {
@@ -553,7 +546,8 @@
                         else if (type === 'PP') { text = '闲'; styleClass = 'PP'; }
                         else if (type === '庄') { text = '庄'; styleClass = 'PRED_B'; }
                         else if (type === '闲') { text = '闲'; styleClass = 'PRED_P'; }
-                        else if (type === '观望') { text = '观'; styleClass = 'PRED_观望'; }
+                        else if (type === '观望') { text = '?'; styleClass = 'PRED_观望'; } // 将“观”字换成问号
+                        
                         cell.innerHTML = `<span>${text}</span>`;
                         if (styleClass) cell.classList.add(styleClass);
                     } else { cell.classList.add('empty'); }
@@ -574,7 +568,7 @@
             area.scrollLeft = area.scrollWidth;
         }
 
-        // --- 档案与备份 (保持不变) ---
+        // --- 档案与备份 ---
         function switchModalTab(tab) {
             if (tab === 'list') {
                 document.getElementById('tab-list').classList.add('active');
