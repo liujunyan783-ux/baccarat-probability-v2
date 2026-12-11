@@ -162,7 +162,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(抽水模式版 V8.2)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(路单至上版 V8.3)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -614,15 +614,23 @@
             let votesB = 0, votesP = 0, strategyUsed = "路算结合";
             let probDiff = mathB - mathP;
 
+            // === 核心修复 1：只有剩余牌少时才看算牌 ===
+            // 前半靴（剩余牌>200），算牌概率直接作废，不看！
+            if (totalCards > 200) {
+                probDiff = 0; 
+            }
+
             let penaltyB = 1.0; 
             if (currentCommMode === 'standard') penaltyB = 0.95; 
             if (currentCommMode === 'no6') penaltyB = 0.85;      
             if (currentCommMode === 'no7') penaltyB = 0.90;      
             if (currentCommMode === 'super') penaltyB = 0.85;    
 
-            if (probDiff > 2.5) votesB += 1.5 * penaltyB;
-            else if (probDiff < -2.5) votesP += 1.5;
+            // 投算牌票
+            if (probDiff > 4.0) votesB += 1.0 * penaltyB;
+            else if (probDiff < -4.0) votesP += 1.0;
 
+            // === 核心修复 2：路单绝对优先 ===
             if (cleanHistory.length >= 3) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
@@ -630,31 +638,41 @@
                 let streak = 1;
                 for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
 
+                // 连龙
                 if (last === prev && prev === prev2) {
-                    if (streak === 3) { if(last === 'B') votesB += 1.5 * penaltyB; else votesP += 1.5; } 
-                    else if (streak >= 4) { if(last === 'B') votesP += 1; else votesB += 1 * penaltyB; }
+                    if (streak === 3) { 
+                        if(last === 'B') votesB += 1.5 * penaltyB; else votesP += 1.5; 
+                    } 
+                    else if (streak >= 4) { 
+                        if(last === 'B') votesP += 1.5; else votesB += 1.5 * penaltyB; 
+                    }
                 }
+                // 单跳
                 else if (last !== prev && prev !== prev2 && last === prev2) {
-                    if(last === 'B') votesP += 1; else votesB += 1 * penaltyB;
+                    if(last === 'B') votesP += 1.5; else votesB += 1.5 * penaltyB;
                 } 
+                // 双跳
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
-                        if(last === 'B') votesP += 1; else votesB += 1 * penaltyB;
+                        if(last === 'B') votesP += 1.5; else votesB += 1.5 * penaltyB;
                     }
                 }
             }
 
-            if (Math.abs(votesB - votesP) < 0.5) { votesB = 0; votesP = 0; }
+            // 如果庄闲票数差极小，强制平票
+            if (Math.abs(votesB - votesP) < 0.8) {
+                votesB = 0; votesP = 0;
+            }
 
             let pred = "观望";
-            if (votesB >= 1.2 && votesB > votesP) { pred = "庄"; strategyUsed = "庄优(已扣水)"; } 
-            else if (votesP >= 1.2 && votesP > votesB) { pred = "闲"; strategyUsed = "闲优"; }
+            if (votesB >= 1.2 && votesB > votesP) { pred = "庄"; strategyUsed = "路单顺庄(已扣水)"; } 
+            else if (votesP >= 1.2 && votesP > votesB) { pred = "闲"; strategyUsed = "路单顺闲"; }
 
             if (pred !== "观望") {
                 if (pred === lastPrediction) {
                     consecutiveSamePred++;
-                    if (consecutiveSamePred >= 3) { pred = "观望"; strategyUsed = "连续同向防守"; consecutiveSamePred = 0; }
+                    if (consecutiveSamePred >= 3) { pred = "观望"; strategyUsed = "防连续同向"; consecutiveSamePred = 0; }
                 } else { consecutiveSamePred = 1; lastPrediction = pred; }
             }
 
