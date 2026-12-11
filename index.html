@@ -161,7 +161,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(自学习版 V8.7)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(极致实战版 V8.9)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -315,7 +315,7 @@
         let confirmResetRoad = false;
         let confirmResetAll = false;
 
-        // === 核心：AI 大脑（策略权重字典） ===
+        // 权重设置上下限，防止走火入魔
         let aiBrain = {
             "顺势跟龙": 10,
             "抓断龙": 10,
@@ -357,13 +357,11 @@
                     cardHistory = data.cardHistory || []; deckCount = data.deckCount || { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
                     currentCommMode = data.currentCommMode || 'standard';
                     
-                    // 恢复 AI 记忆
                     if (data.aiBrain) {
                         for (let key in aiBrain) {
                             if (data.aiBrain[key] !== undefined) aiBrain[key] = data.aiBrain[key];
                         }
                     }
-
                     setCommMode(currentCommMode, true); 
                 } catch(e) {}
             }
@@ -438,7 +436,6 @@
             } else {
                 history = []; predictionHistory = []; hitCount = 0; totalCards = 416; cardHistory = [];
                 deckCount = { 0: 128, 1: 32, 2: 32, 3: 32, 4: 32, 5: 32, 6: 32, 7: 32, 8: 32, 9: 32 };
-                // 彻底重置 AI 记忆
                 aiBrain = { "顺势跟龙": 10, "抓断龙": 10, "单跳反打": 10, "双跳反打": 10, "算牌偏庄": 10, "算牌偏闲": 10 };
                 
                 confirmResetAll = false; btn.innerText = "彻底重置"; btn.style.background = "#331111";
@@ -457,14 +454,13 @@
             else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
             else if (currentPrediction === "观望") { isHit = true; }
 
-            // === AI 核心学习反馈 ===
+            // === 奖惩机制 ===
             if (currentStrategy && currentPrediction !== "观望") {
                 if (isHit) {
                     hitCount++; 
-                    aiBrain[currentStrategy] += 2; // 赢了，这个策略涨经验
+                    aiBrain[currentStrategy] = Math.min(15, aiBrain[currentStrategy] + 1.5); // 赢+1.5，最高15
                 } else {
-                    aiBrain[currentStrategy] -= 2; // 输了，这个策略扣分
-                    if (aiBrain[currentStrategy] < 1) aiBrain[currentStrategy] = 1;
+                    aiBrain[currentStrategy] = Math.max(3, aiBrain[currentStrategy] - 3); // 输扣3，最低3
                 }
             }
 
@@ -474,7 +470,7 @@
             renderUI();
             
             if(history.length === MAX_ROUNDS) {
-                setTimeout(() => { alert("本靴 66 局已满！系统已锁定，请点击下方【换靴清空】开始下一靴。AI 大脑已自动保存。"); }, 300);
+                setTimeout(() => { alert("本靴 66 局已满！系统已锁定，请点击下方【换靴清空】开始下一靴。"); }, 300);
             }
         }
 
@@ -488,8 +484,8 @@
             else if (currentPrediction === "观望") { isHit = true; }
 
             if (currentStrategy && currentPrediction !== "观望") {
-                if (isHit) { hitCount++; aiBrain[currentStrategy] += 2; } 
-                else { aiBrain[currentStrategy] -= 2; if (aiBrain[currentStrategy] < 1) aiBrain[currentStrategy] = 1; }
+                if (isHit) { hitCount++; aiBrain[currentStrategy] = Math.min(15, aiBrain[currentStrategy] + 1.5); } 
+                else { aiBrain[currentStrategy] = Math.max(3, aiBrain[currentStrategy] - 3); }
             }
 
             if (type === 'BP') { history.push('B'); history.push('BP'); } 
@@ -579,11 +575,10 @@
                 if (currentPrediction === "观望") {
                     statusEl.innerText = `不出手`; statusEl.style.color = "#888888"; statusEl.style.borderColor = "#888888";
                 } else {
-                    // 显示当前主导策略的 AI 分数，让你看到它的“自信度”
                     let currentScore = aiBrain[currentStrategy] || 10;
-                    statusEl.innerText = `AI分值:${currentScore}`; 
-                    statusEl.style.color = currentScore >= 15 ? "#ffd700" : "#00ffff"; 
-                    statusEl.style.borderColor = currentScore >= 15 ? "#ffd700" : "#00ffff"; 
+                    statusEl.innerText = `AI分值:${currentScore.toFixed(1)}`; 
+                    statusEl.style.color = currentScore >= 13 ? "#ffd700" : "#00ffff"; 
+                    statusEl.style.borderColor = currentScore >= 13 ? "#ffd700" : "#00ffff"; 
                 }
             }
 
@@ -636,92 +631,82 @@
             renderRoads(); renderPlayedArea(); 
         }
 
-        // === 核心预测算法（V8.7 策略加权投票） ===
+        // === 极致打分算法（保预测数） ===
         function calculateNextPrediction() {
             if (history.length >= MAX_ROUNDS) return;
 
             let cleanHistory = history.filter(t => t !== 'T' && t !== 'BP' && t !== 'PP'); 
             
-            // 记录本次可能触发的策略
-            let activeStrategies = []; 
+            let scoreB = 0, scoreP = 0;
+            let reason = "";
+            let strategyUsed = "综合研判";
 
-            // 1. 算牌分析
+            // 1. 基础算牌分
             let mathB = parseFloat(document.getElementById('prob-b').innerText);
             let mathP = parseFloat(document.getElementById('prob-p').innerText);
+            
+            if (mathB > mathP) { scoreB += 1.5; strategyUsed = "算牌偏庄"; }
+            else if (mathP > mathB) { scoreP += 1.5; strategyUsed = "算牌偏闲"; }
 
-            if (mathB - mathP >= 1.5) { activeStrategies.push({ pred: "庄", name: "算牌偏庄" }); }
-            if (mathP - mathB >= 1.5) { activeStrategies.push({ pred: "闲", name: "算牌偏闲" }); }
-
-            // 2. 路单分析
-            if (cleanHistory.length >= 3) {
+            // 2. 路单爆发分
+            if (cleanHistory.length >= 2) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
-                let prev2 = cleanHistory[cleanHistory.length - 3];
-                let streak = 1;
-                for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
+                let prev2 = cleanHistory.length >= 3 ? cleanHistory[cleanHistory.length - 3] : null;
 
-                // 长龙/短龙
-                if (last === prev && prev === prev2) {
+                // 连龙
+                if (prev2 && last === prev && prev === prev2) {
+                    let streak = 1;
+                    for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
+                    
                     if (streak >= 3 && streak <= 4) {
-                        activeStrategies.push({ pred: last === 'B' ? "庄" : "闲", name: "顺势跟龙" });
+                        if (last === 'B') { scoreB += 3.0; reason = "顺势跟龙"; } 
+                        else { scoreP += 3.0; reason = "顺势跟龙"; }
                     } else if (streak >= 5) {
-                        activeStrategies.push({ pred: last === 'B' ? "闲" : "庄", name: "抓断龙" });
+                        if (last === 'B') { scoreP += 3.0; reason = "抓断龙"; } 
+                        else { scoreB += 3.0; reason = "抓断龙"; }
                     }
                 }
                 // 单跳
-                else if (last !== prev && prev !== prev2 && last === prev2) {
-                    activeStrategies.push({ pred: last === 'B' ? "闲" : "庄", name: "单跳反打" });
-                } 
+                else if (prev2 && last !== prev && prev !== prev2 && last === prev2) {
+                    if (last === 'B') { scoreP += 3.5; reason = "单跳反打"; } 
+                    else { scoreB += 3.5; reason = "单跳反打"; }
+                }
                 // 双跳
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
-                        activeStrategies.push({ pred: last === 'B' ? "闲" : "庄", name: "双跳反打" });
+                        if (last === 'B') { scoreP += 3.0; reason = "双跳反打"; } 
+                        else { scoreB += 3.0; reason = "双跳反打"; }
                     }
                 }
-            }
-
-            // 如果没有任何策略触发（比如开局前两把），强制靠概率保底
-            if (activeStrategies.length === 0) {
-                activeStrategies.push({ pred: mathB > mathP ? "庄" : "闲", name: "算牌偏庄" }); // 随便给个保底
-            }
-
-            // 3. 动态加权投票
-            let votesB = 0, votesP = 0;
-            let bestStrategyName = "";
-            let highestStrategyWeight = -1;
-
-            activeStrategies.forEach(stg => {
-                let weight = aiBrain[stg.name] || 10;
-                
-                if (stg.pred === "庄") votesB += weight;
-                if (stg.pred === "闲") votesP += weight;
-
-                // 记录主导策略（投票权重最大的那个）
-                if (weight > highestStrategyWeight) {
-                    highestStrategyWeight = weight;
-                    bestStrategyName = stg.name;
+                // 如果只连了2个，稍微顺应一下
+                else if (last === prev) {
+                    if (last === 'B') { scoreB += 1.0; reason = "二连顺跟"; } 
+                    else { scoreP += 1.0; reason = "二连顺跟"; }
                 }
-            });
+            }
 
-            // 根据打水机制削弱庄
+            // 3. 抽水惩罚 (庄扣分)
             let penaltyB = 1.0; 
             if (currentCommMode === 'standard') penaltyB = 0.95; 
             if (currentCommMode === 'no6') penaltyB = 0.85;      
             if (currentCommMode === 'no7') penaltyB = 0.90;      
             if (currentCommMode === 'super') penaltyB = 0.85;    
-            votesB = votesB * penaltyB;
+            scoreB = scoreB * penaltyB;
 
-            // 判定胜负
-            let pred = "观望";
-            if (votesB > votesP) pred = "庄";
-            else if (votesP > votesB) pred = "闲";
-            else if (votesB === votesP) pred = "观望"; 
-
-            // 记录预测历史
-            currentPrediction = pred;
-            // 只有不观望的时候，才记录主导策略，用于结算得分
-            currentStrategy = (pred !== "观望") ? bestStrategyName : ""; 
+            // 4. 判定 (绝不轻易观望)
+            if (scoreB > scoreP) {
+                currentPrediction = "庄";
+                currentStrategy = reason || strategyUsed;
+            } else if (scoreP > scoreB) {
+                currentPrediction = "闲";
+                currentStrategy = reason || strategyUsed;
+            } else {
+                // 极端平局，根据算牌硬推，绝不给 "?"
+                currentPrediction = mathB >= mathP ? "庄" : "闲";
+                currentStrategy = "极限平局判断";
+            }
         }
 
         function renderRoads() {
