@@ -21,7 +21,7 @@
         .player { color: #4444ff; }
         .tie { color: #44ff44; }
 
-        /* 顶部保留的综合推荐框 */
+        /* 顶部综合推荐框 */
         .prediction-box { 
             margin: 2px; padding: 4px; text-align: center; border-radius: 4px; font-size: 12px; 
             background: #222; border: 1px solid #444; display: flex; justify-content: center; align-items: center; gap: 10px;
@@ -35,90 +35,67 @@
         .stat-item { flex: 1; text-align: center; border-right: 1px solid #444; }
         .stat-item:last-child { border: none; }
         .stat-val { font-weight: bold; color: #d4af37; }
+        .stat-cards { color: #00ffff; }
 
-        /* 路单主区域 */
-        .road-container { flex: 1; padding: 2px; background: #0a0a0a; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
-        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; height: 96px; overflow: hidden;}
-        .road-title { width: 40px; font-size: 10px; color: #888; background: #222; border-right: 1px solid #333; display: flex; justify-content: center; align-items: center; writing-mode: vertical-lr; letter-spacing: 2px; }
+        /* 珠盘路主区域 */
+        .road-container { flex: 1; padding: 2px; background: #0a0a0a; display: flex; flex-direction: column; overflow: hidden; }
+        .road-box { display: flex; flex-direction: row; background: #1a1a1a; border: 1px solid #333; border-radius: 2px; flex: 1; overflow: hidden; width: 100%;}
+        .road-title { width: 35px; font-size: 10px; color: #d4af37; background: #222; border-right: 1px solid #333; display: flex; justify-content: center; align-items: center; writing-mode: vertical-lr; letter-spacing: 2px; }
         
-        /* 滚动区与网格 */
-        .scroll-area { flex: 1; overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; }
-        .col-wrap { display: flex; flex-direction: row; min-width: max-content; }
+        .scroll-area { flex: 1; overflow-x: auto; overflow-y: hidden; display: flex; align-items: flex-start; width: 100%;}
+        .col-wrap { display: flex; flex-direction: row; min-width: 100%; } 
         
-        /* 核心：固定 15px 的网格（14px内容 + 1px边框） */
-        .road-col { display: flex; flex-direction: column; width: 15px; }
-        
+        .road-col { display: flex; flex-direction: column; width: 16px; }
         .cell { 
-            width: 15px; height: 15px; 
-            border-right: 1px solid #444; 
-            border-bottom: 1px solid #444; 
-            position: relative; 
-            display: flex; justify-content: center; align-items: center; 
-            font-weight: bold; font-size: 8px; 
-            box-sizing: border-box;
+            width: 16px; height: 16px; 
+            border-right: 1px solid #444; border-bottom: 1px solid #444; 
+            position: relative; display: flex; justify-content: center; align-items: center; 
+            font-weight: bold; font-size: 9px; box-sizing: border-box;
         }
-        
-        /* 用伪元素在网格内画圆圈 */
         .cell::before {
             content: ''; position: absolute; top: 1px; left: 1px; right: 1px; bottom: 1px;
             border-radius: 50%; border: 1px solid transparent; z-index: 0;
         }
         .cell span { position: relative; z-index: 1; }
 
-        /* 各种颜色的圈圈 */
         .cell.B { color: #ff4444; }
         .cell.B::before { border-color: #ff4444; }
         .cell.P { color: #4444ff; }
         .cell.P::before { border-color: #4444ff; }
         .cell.T { color: #44ff44; }
         .cell.T::before { border-color: #44ff44; }
-        
         .cell.BP { color: #ff4444; }
         .cell.BP::before { border-color: #ff4444; background: rgba(255,68,68,0.3); }
         .cell.PP { color: #4444ff; }
         .cell.PP::before { border-color: #4444ff; background: rgba(68,68,255,0.3); }
-        
-        /* 衍生路实心点 */
-        .cell.R::before { background-color: #ff0000; border-color: #ff0000; box-shadow: 0 0 3px #ff0000; }
-        .cell.Blue::before { background-color: #0000ff; border-color: #0000ff; box-shadow: 0 0 3px #0000ff; }
-        
-        /* 空白格子只保留网格，隐藏圆圈 */
         .cell.empty::before { display: none; }
 
+        /* 发牌记录流水区 */
+        .played-area { 
+            display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; 
+            padding: 4px; background: #000; border-top: 1px solid #333; height: 30px; align-items: center;
+        }
+        .played-card { 
+            background: #333; color: #00ffff; font-size: 12px; font-weight: bold;
+            padding: 2px 8px; border-radius: 12px; border: 1px solid #555; flex-shrink: 0;
+        }
+
         /* 底部操作区 */
-        .footer { background: #222; padding: 4px; border-top: 2px solid #444; }
+        .footer { background: #222; padding: 4px 4px 25px 4px; border-top: 2px solid #444; }
         
-        /* 底部组合行 */
-        .combined-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
-        .btn-pair { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #555; font-size: 11px; background: transparent; color: #fff;}
+        /* 录入发牌键盘 */
+        .input-area { display: flex; gap: 4px; margin-bottom: 4px; }
+        .card-keypad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; }
+        .key-btn { padding: 6px 0; background: #333; border: 1px solid #555; border-radius: 4px; color: #fff; font-size: 12px; font-weight: bold; box-shadow: 0 1px 0 #111;}
+        .key-btn:active { transform: translateY(1px); box-shadow: none; }
+        .btn-clear { background: #551111; color: #ff4444; border-color: #882222; }
+        
+        .pair-row { display: flex; gap: 4px; margin-bottom: 4px; }
+        .btn-pair { flex: 1; padding: 6px 0; border-radius: 4px; border: 1px solid #555; font-size: 12px; background: transparent; color: #fff;}
         .btn-pair.bp { color: #ff4444; border-color: #ff4444; }
         .btn-pair.pp { color: #4444ff; border-color: #4444ff; }
 
-        /* 缩小版的预测符号组 */
-        .mini-pred-group { display: flex; gap: 4px; flex: 2; justify-content: center; }
-        .mini-pred { 
-            display: flex; align-items: center; gap: 2px; background: #fff; 
-            border-radius: 12px; padding: 2px 6px; border: 1px solid #aaa;
-        }
-        .mini-pred.red-box { border-color: #ff4444; }
-        .mini-pred.blue-box { border-color: #4444ff; }
-        .mini-label { font-size: 10px; font-weight: bold; width: 14px; height: 14px; border-radius: 50%; color: #fff; display: flex; justify-content: center; align-items: center;}
-        .label-b { background: #cc0000; }
-        .label-p { background: #0000cc; }
-        
-        .symbols { display: flex; gap: 2px; font-size: 12px; font-weight: bold; color: #ccc; }
-        .symbols span { transition: all 0.2s; opacity: 0.3; }
-        .symbols span.active { opacity: 1; text-shadow: 0 0 3px currentColor; transform: scale(1.1); }
-        .red-box .symbols span.active { color: #cc0000; }
-        .blue-box .symbols span.active { color: #0000cc; }
-
-        .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-bottom: 4px; }
-        .key-btn { padding: 6px 0; background: #333; border: 1px solid #555; border-radius: 4px; color: #fff; font-size: 12px; font-weight: bold; box-shadow: 0 1px 0 #111;}
-        .key-btn:active { transform: translateY(1px); box-shadow: none; }
-        .btn-clear { background: #555; color: #ff4444;}
-        .btn-tian { background: #555; color: #d4af37;}
-
-        .action-row { display: flex; gap: 2px; }
+        .action-row { display: flex; gap: 4px; }
         .btn-act { flex: 1; padding: 8px 0; border: none; border-radius: 4px; font-size: 14px; font-weight: bold; color: #fff; box-shadow: 0 2px 0 rgba(0,0,0,0.5);}
         .btn-act:active { transform: translateY(2px); box-shadow: none; }
         .btn-banker { background-color: #cc0000; flex: 1.5; }
@@ -131,7 +108,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(实体网格版 V4.6)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(牌流记录版 V5.0)</span></div>
         <div class="prob-box">
             <div class="prob-item">
                 <div class="prob-label">庄胜</div>
@@ -148,7 +125,6 @@
         </div>
     </div>
 
-    <!-- 顶部：保留综合推荐 -->
     <div class="prediction-box" id="prediction-box">
         <span>综合推荐：</span>
         <span class="pred-b" id="pred-type">观望</span>
@@ -160,73 +136,43 @@
         <div class="stat-item">庄<br><span class="stat-val" id="stat-b">0</span></div>
         <div class="stat-item">闲<br><span class="stat-val" id="stat-p">0</span></div>
         <div class="stat-item">和<br><span class="stat-val" id="stat-t">0</span></div>
-        <div class="stat-item">余牌<br><span class="stat-val" id="stat-cards">416</span></div>
+        <div class="stat-item">余牌<br><span class="stat-val stat-cards" id="stat-cards">416</span></div>
     </div>
 
+    <!-- 珠盘路铺满屏幕 -->
     <div class="road-container">
         <div class="road-box">
             <div class="road-title">珠盘路</div>
             <div class="scroll-area" id="bead-scroll"><div class="col-wrap" id="bead-plate"></div></div>
         </div>
-        
-        <div class="road-box">
-            <div class="road-title">大路</div>
-            <div class="scroll-area" id="big-scroll"><div class="col-wrap" id="big-road"></div></div>
-        </div>
+    </div>
 
-        <div class="road-box">
-            <div class="road-title">大眼仔</div>
-            <div class="scroll-area" id="big-eye-scroll"><div class="col-wrap" id="big-eye-road"></div></div>
-        </div>
-
-        <div class="road-box">
-            <div class="road-title">小路</div>
-            <div class="scroll-area" id="small-road-scroll"><div class="col-wrap" id="small-road"></div></div>
-        </div>
-
-        <div class="road-box">
-            <div class="road-title">曱甴路</div>
-            <div class="scroll-area" id="cockroach-scroll"><div class="col-wrap" id="cockroach-road"></div></div>
-        </div>
+    <!-- 新增：录入牌流水显示区 -->
+    <div class="played-area" id="played-area">
+        <!-- 动态生成的牌会显示在这里 -->
     </div>
 
     <div class="footer">
-        <div class="combined-row">
-            <button class="btn-pair bp" onclick="recordPair('BP')">庄对</button>
-            
-            <div class="mini-pred-group">
-                <div class="mini-pred red-box">
-                    <span class="mini-label label-b">庄</span>
-                    <div class="symbols">
-                        <span id="b-sym-circle">○</span><span id="b-sym-dot">●</span><span id="b-sym-slash">/</span>
-                    </div>
-                </div>
-                <div class="mini-pred blue-box">
-                    <span class="mini-label label-p">闲</span>
-                    <div class="symbols">
-                        <span id="p-sym-circle">○</span><span id="p-sym-dot">●</span><span id="p-sym-slash">/</span>
-                    </div>
-                </div>
+        <!-- 录入发出的牌 (键盘) -->
+        <div class="input-area">
+            <div class="card-keypad">
+                <button class="key-btn" onclick="inputCard(1)">A</button>
+                <button class="key-btn" onclick="inputCard(2)">2</button>
+                <button class="key-btn" onclick="inputCard(3)">3</button>
+                <button class="key-btn" onclick="inputCard(4)">4</button>
+                <button class="key-btn" onclick="inputCard(5)">5</button>
+                <button class="key-btn" onclick="inputCard(6)">6</button>
+                <button class="key-btn" onclick="inputCard(7)">7</button>
+                <button class="key-btn" onclick="inputCard(8)">8</button>
+                <button class="key-btn" onclick="inputCard(9)">9</button>
+                <button class="key-btn" onclick="inputCard(0)">10/公</button>
             </div>
-            
-            <button class="btn-pair pp" onclick="recordPair('PP')">闲对</button>
+            <button class="key-btn btn-clear" style="width: 40px;" onclick="undoCard()">退<br>牌</button>
         </div>
-        
-        <div class="keypad">
-            <button class="key-btn" onclick="inputCard(1)">1</button>
-            <button class="key-btn" onclick="inputCard(2)">2</button>
-            <button class="key-btn" onclick="inputCard(3)">3</button>
-            <button class="key-btn btn-clear" onclick="undoCard()">退牌</button>
-            
-            <button class="key-btn" onclick="inputCard(4)">4</button>
-            <button class="key-btn" onclick="inputCard(5)">5</button>
-            <button class="key-btn" onclick="inputCard(6)">6</button>
-            <button class="key-btn btn-tian" onclick="alert('天牌功能稍后开放')">天牌</button>
-            
-            <button class="key-btn" onclick="inputCard(7)">7</button>
-            <button class="key-btn" onclick="inputCard(8)">8</button>
-            <button class="key-btn" onclick="inputCard(9)">9</button>
-            <button class="key-btn" onclick="inputCard(0)">10/公</button>
+
+        <div class="pair-row">
+            <button class="btn-pair bp" onclick="recordPair('BP')">庄对</button>
+            <button class="btn-pair pp" onclick="recordPair('PP')">闲对</button>
         </div>
 
         <div class="action-row">
@@ -290,6 +236,7 @@
             document.getElementById('stat-t').innerText = t;
             document.getElementById('stat-cards').innerText = totalCards;
 
+            // 算牌概率偏移
             let mathB = 45.86;
             let mathP = 44.62;
             if (totalCards !== 416) {
@@ -304,17 +251,28 @@
             document.getElementById('prob-b').innerText = ((mathB / sum) * 100).toFixed(2) + "%";
             document.getElementById('prob-p').innerText = ((mathP / sum) * 100).toFixed(2) + "%";
 
-            const bigRoadGrid = generateBigRoadGrid();
-            updatePrediction(mathB, mathP, bigRoadGrid);
-
+            updatePrediction(mathB, mathP);
             renderBeadPlate();
-            renderBoard(bigRoadGrid, 'big-road', 'big-scroll', true);
-            renderDerivedRoad(bigRoadGrid, 2, 1, 'big-eye-road', 'big-eye-scroll');
-            renderDerivedRoad(bigRoadGrid, 3, 2, 'small-road', 'small-road-scroll');
-            renderDerivedRoad(bigRoadGrid, 4, 3, 'cockroach-road', 'cockroach-scroll');
+            renderPlayedArea(); // 渲染发牌流水
         }
 
-        function updatePrediction(mathB, mathP, bigRoadGrid) {
+        // 渲染发牌流水
+        function renderPlayedArea() {
+            const area = document.getElementById('played-area');
+            area.innerHTML = '';
+            // 只显示最近录入的20张牌，防止太长
+            let recentCards = cardHistory.slice(-20);
+            recentCards.forEach(val => {
+                let span = document.createElement('span');
+                span.className = 'played-card';
+                span.innerText = val === 0 ? '10' : (val === 1 ? 'A' : val);
+                area.appendChild(span);
+            });
+            // 自动滚动到最右侧
+            area.scrollLeft = area.scrollWidth;
+        }
+
+        function updatePrediction(mathB, mathP) {
             let cleanHistory = history.filter(t => t !== 'T');
             let predType = "观望";
             let predReason = "(数据不足)";
@@ -342,77 +300,23 @@
                 predType = mathB > mathP ? "庄" : "闲";
                 predReason = "(牌型倾向)";
             }
+
             let typeEl = document.getElementById('pred-type');
             typeEl.innerText = predType;
             typeEl.className = predType === '庄' ? 'pred-b' : (predType === '闲' ? 'pred-p' : '');
             document.getElementById('pred-reason').innerText = predReason;
-
-            // 三路符号预测
-            ['b', 'p'].forEach(side => {
-                ['circle', 'dot', 'slash'].forEach(sym => {
-                    document.getElementById(`${side}-sym-${sym}`).classList.remove('active');
-                });
-            });
-
-            if (cleanHistory.length < 3) return;
-
-            let last = cleanHistory[cleanHistory.length - 1];
-            let prev = cleanHistory[cleanHistory.length - 2];
-            let prev2 = cleanHistory[cleanHistory.length - 3];
-            let targetSide = last === 'B' ? 'b' : 'p'; 
-            
-            const getLastPoint = (startCol, startRow) => {
-                let c = bigRoadGrid.length - 1;
-                while(c >= startCol) {
-                    for(let r = 5; r >= startRow; r--) {
-                        if(bigRoadGrid[c] && bigRoadGrid[c][r]) {
-                            let above = (bigRoadGrid[c] && bigRoadGrid[c][r-1]) ? true : false;
-                            let left  = (bigRoadGrid[c-1] && bigRoadGrid[c-1][r]) ? true : false;
-                            return above === left ? 'R' : 'B';
-                        }
-                    }
-                    c--;
-                }
-                return null;
-            };
-            let p1 = getLastPoint(2, 1), p2 = getLastPoint(3, 2), p3 = getLastPoint(4, 3);
-            let redCount = (p1==='R'?1:0) + (p2==='R'?1:0) + (p3==='R'?1:0);
-            let blueCount = (p1==='B'?1:0) + (p2==='B'?1:0) + (p3==='B'?1:0);
-
-            let symToActivate = "circle"; 
-
-            if (last !== prev && prev !== prev2 && last === prev2) {
-                targetSide = last === 'B' ? 'p' : 'b'; 
-                symToActivate = "circle"; 
-            } else if (last === prev && prev === prev2) {
-                targetSide = last === 'B' ? 'b' : 'p'; 
-                symToActivate = "dot"; 
-            }
-            
-            if (redCount >= 2) {
-                symToActivate = "circle";
-            } else if (blueCount >= 2) {
-                symToActivate = "dot";
-            }
-
-            if (cleanHistory.length >= 4) {
-                let prev3 = cleanHistory[cleanHistory.length - 4];
-                if (last === prev && prev2 === prev3 && last !== prev2) {
-                    symToActivate = "slash";
-                    targetSide = last === 'B' ? 'p' : 'b';
-                }
-            }
-
-            document.getElementById(`${targetSide}-sym-${symToActivate}`).classList.add('active');
         }
 
         function renderBeadPlate() {
             const grid = document.getElementById('bead-plate');
             grid.innerHTML = '';
-            let totalCols = Math.ceil(history.length / 6) || 1;
+            
+            let screenCols = Math.floor(document.getElementById('bead-scroll').offsetWidth / 16) || 15;
+            let neededCols = Math.max(screenCols, Math.ceil(history.length / 6));
+            
             let historyIndex = 0;
 
-            for (let c = 0; c < totalCols; c++) {
+            for (let c = 0; c < neededCols; c++) {
                 let colDiv = document.createElement('div');
                 colDiv.className = 'road-col';
                 for (let r = 0; r < 6; r++) {
@@ -432,89 +336,6 @@
                 grid.appendChild(colDiv);
             }
             document.getElementById('bead-scroll').scrollLeft = document.getElementById('bead-scroll').scrollWidth;
-        }
-
-        function generateBigRoadGrid() {
-            let bigRoadGrid = []; 
-            let currentCol = 0;
-            let currentRow = 0;
-            let lastType = null;
-
-            history.forEach(type => {
-                if (type === 'T') return; 
-                let baseType = (type === 'BP') ? 'B' : ((type === 'PP') ? 'P' : type);
-
-                if (lastType === null) {
-                    bigRoadGrid[currentCol] = [];
-                    bigRoadGrid[currentCol][currentRow] = type;
-                    lastType = baseType;
-                } else if (baseType === lastType) {
-                    currentCol++;
-                    if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = [];
-                    bigRoadGrid[currentCol][currentRow] = type;
-                } else {
-                    currentRow++;
-                    if (currentRow >= 6) { 
-                        currentRow = 0;
-                        currentCol++;
-                    }
-                    if(!bigRoadGrid[currentCol]) bigRoadGrid[currentCol] = [];
-                    bigRoadGrid[currentCol][currentRow] = type;
-                    lastType = baseType;
-                }
-            });
-            return bigRoadGrid;
-        }
-
-        function renderBoard(gridData, elementId, scrollId, showText) {
-            const grid = document.getElementById(elementId);
-            grid.innerHTML = '';
-            let maxCol = gridData.length;
-
-            for (let c = 0; c < maxCol; c++) {
-                let colDiv = document.createElement('div');
-                colDiv.className = 'road-col';
-                for (let r = 0; r < 6; r++) {
-                    let cell = document.createElement('div');
-                    cell.className = 'cell';
-                    let type = gridData[c] ? gridData[c][r] : undefined;
-                    if (type) {
-                        cell.classList.add(type);
-                        if (showText) cell.innerHTML = `<span>${(type === 'B' || type === 'BP') ? '庄' : '闲'}</span>`;
-                    } else {
-                        cell.classList.add('empty');
-                    }
-                    colDiv.appendChild(cell);
-                }
-                grid.appendChild(colDiv);
-            }
-            document.getElementById(scrollId).scrollLeft = document.getElementById(scrollId).scrollWidth;
-        }
-
-        function renderDerivedRoad(bigRoadGrid, startCol, startRow, elementId, scrollId) {
-            const grid = document.getElementById(elementId);
-            grid.innerHTML = '';
-            let maxCol = bigRoadGrid.length;
-            
-            for (let c = 0; c < maxCol; c++) {
-                let colDiv = document.createElement('div');
-                colDiv.className = 'road-col';
-                for (let r = 0; r < 6; r++) {
-                    let cell = document.createElement('div');
-                    cell.className = 'cell';
-                    if (c >= startCol && r >= startRow) {
-                        let above = (bigRoadGrid[c] && bigRoadGrid[c][r-1]) ? true : false;
-                        let left  = (bigRoadGrid[c-1] && bigRoadGrid[c-1][r]) ? true : false;
-                        if (bigRoadGrid[c] && bigRoadGrid[c][r]) {
-                            if (above === left) cell.classList.add('R');
-                            else cell.classList.add('Blue');
-                        } else cell.classList.add('empty');
-                    } else cell.classList.add('empty');
-                    colDiv.appendChild(cell);
-                }
-                grid.appendChild(colDiv);
-            }
-            document.getElementById(scrollId).scrollLeft = document.getElementById(scrollId).scrollWidth;
         }
     </script>
 </body>
