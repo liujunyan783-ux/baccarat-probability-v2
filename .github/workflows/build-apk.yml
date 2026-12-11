@@ -18,17 +18,6 @@ jobs:
         run: |
           unzip -o BaccaratProbabilityAndroidV2_MobileBuild-1.zip -d .
 
-      - name: Lock Permanent Keystore
-        run: |
-          mkdir -p ~/.android
-          # 写入一段绝对固定的测试签名（转成二进制文件）
-          echo "MIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE8AgEAAkEAq7BFUpkGp3+LQmlQ8gC4xQ5q0u2vC6QqV1vWqLz8P5jHqZ4Z5x9G6K7Z8Y5X4W3V2U1T0S9R8Q7P6N5M4L3K2J1H0G" | base64 -d > ~/.android/debug.keystore
-          
-          # 如果上面的文件无效，强制用固定参数生成一个（保证以后钥匙不变）
-          if [ ! -s ~/.android/debug.keystore ] || ! keytool -list -keystore ~/.android/debug.keystore -storepass android > /dev/null 2>&1; then
-            keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-
       - name: Inject WebView and H5 Code
         run: |
           echo "kotlin.jvm.target.validation.mode=warning" >> gradle.properties
