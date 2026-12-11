@@ -132,6 +132,7 @@
         
         .btn-act.disabled, .btn-pair.disabled { opacity: 0.3; pointer-events: none; }
 
+        /* 弹窗及内部提示 */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center;}
         .modal-content { background: #1a1a1a; border: 1px solid #d4af37; border-radius: 8px; width: 90%; max-height: 85%; display: flex; flex-direction: column;}
         .modal-header { padding: 10px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center;}
@@ -141,8 +142,18 @@
         .modal-tab { flex: 1; text-align: center; padding: 10px; color: #888; font-size: 14px; font-weight: bold;}
         .modal-tab.active { color: #d4af37; border-bottom: 2px solid #d4af37;}
         .modal-body { padding: 10px; overflow-y: auto; flex: 1; }
+        
         .data-area { width: 100%; height: 120px; background: #000; color: #00ffff; border: 1px solid #444; padding: 5px; font-size: 12px; font-family: monospace; margin-bottom: 10px; resize: none;}
         .btn-action-data { width: 100%; padding: 10px; background: #d4af37; color: #000; border: none; border-radius: 4px; font-weight: bold; margin-bottom: 10px;}
+        
+        /* 站内 Toast 提示 */
+        #toast-msg {
+            position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9); color: #00ffff; border: 1px solid #00ffff;
+            padding: 10px 20px; border-radius: 5px; font-size: 14px; font-weight: bold;
+            z-index: 9999; display: none; text-align: center; box-shadow: 0 0 10px rgba(0,255,255,0.5);
+        }
+
         .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #222; border: 1px solid #444; border-radius: 4px; margin-bottom: 8px;}
         .history-info { flex: 1; }
         .history-name { font-size: 14px; color: #fff; margin-bottom: 4px;}
@@ -160,8 +171,11 @@
     </style>
 </head>
 <body>
+    <!-- 提示框 -->
+    <div id="toast-msg"></div>
+
     <div class="header">
-        <div class="title">红蓝包赢 V3 <span class="version">(极致实战版 V8.9)</span></div>
+        <div class="title">红蓝包赢 V3 <span class="version">(极致实战版 V9.0)</span></div>
         <div class="prob-box">
             <div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
             <div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
@@ -315,7 +329,6 @@
         let confirmResetRoad = false;
         let confirmResetAll = false;
 
-        // 权重设置上下限，防止走火入魔
         let aiBrain = {
             "顺势跟龙": 10,
             "抓断龙": 10,
@@ -324,6 +337,16 @@
             "算牌偏庄": 10,
             "算牌偏闲": 10
         };
+
+        // 替代 alert 的站内提示
+        function showToast(msg, color = "#00ffff") {
+            let toast = document.getElementById('toast-msg');
+            toast.innerText = msg;
+            toast.style.color = color;
+            toast.style.borderColor = color;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
 
         window.onload = function() { 
             initDeckPanel(); loadData(); 
@@ -378,7 +401,7 @@
         }
 
         function openBurnModal() { 
-            if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
+            if (history.length >= MAX_ROUNDS) { showToast("本靴已达到66局，请先换靴！", "#ff4444"); return; }
             document.getElementById('burn-modal').style.display = 'flex'; 
         }
         function closeBurnModal() { document.getElementById('burn-modal').style.display = 'none'; }
@@ -395,12 +418,12 @@
             else if (val === 13) { numToBurn = 13; targetDeckIndex = 0; displayName = 'K'; }
 
             let totalToDeduct = 1 + numToBurn;
-            if (totalCards < totalToDeduct) { alert("剩余牌数不足以削牌！"); return; }
+            if (totalCards < totalToDeduct) { showToast("剩余牌数不足以削牌！", "#ff4444"); return; }
             if (deckCount[targetDeckIndex] > 0) { deckCount[targetDeckIndex] -= 1; }
             totalCards -= totalToDeduct;
             cardHistory.push("削" + displayName);
             saveData(); renderUI(); closeBurnModal();
-            alert(`已削牌：明牌${displayName}，暗牌${numToBurn}张。共扣除 ${totalToDeduct} 张牌。`);
+            showToast(`已削牌: ${displayName} (共扣${totalToDeduct}张)`, "#ff9900");
         }
 
         function resetRoad() {
@@ -446,7 +469,7 @@
         }
 
         function recordResult(type) {
-            if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
+            if (history.length >= MAX_ROUNDS) { showToast("本靴已满，请换靴！", "#ff4444"); return; }
             
             predictionHistory.push(currentPrediction);
             let isHit = false;
@@ -454,13 +477,12 @@
             else if (currentPrediction === "闲" && (type === 'P' || type === 'PP')) isHit = true;
             else if (currentPrediction === "观望") { isHit = true; }
 
-            // === 奖惩机制 ===
             if (currentStrategy && currentPrediction !== "观望") {
                 if (isHit) {
                     hitCount++; 
-                    aiBrain[currentStrategy] = Math.min(15, aiBrain[currentStrategy] + 1.5); // 赢+1.5，最高15
+                    aiBrain[currentStrategy] = Math.min(15, aiBrain[currentStrategy] + 1.5);
                 } else {
-                    aiBrain[currentStrategy] = Math.max(3, aiBrain[currentStrategy] - 3); // 输扣3，最低3
+                    aiBrain[currentStrategy] = Math.max(3, aiBrain[currentStrategy] - 3);
                 }
             }
 
@@ -470,12 +492,12 @@
             renderUI();
             
             if(history.length === MAX_ROUNDS) {
-                setTimeout(() => { alert("本靴 66 局已满！系统已锁定，请点击下方【换靴清空】开始下一靴。"); }, 300);
+                setTimeout(() => { showToast("本靴 66 局已满！请换靴。", "#ffd700"); }, 300);
             }
         }
 
         function recordPair(type) {
-            if (history.length >= MAX_ROUNDS) { alert("本靴已达到66局，请先换靴！"); return; }
+            if (history.length >= MAX_ROUNDS) { showToast("本靴已满，请换靴！", "#ff4444"); return; }
             
             predictionHistory.push(currentPrediction);
             let isHit = false;
@@ -631,7 +653,6 @@
             renderRoads(); renderPlayedArea(); 
         }
 
-        // === 极致打分算法（保预测数） ===
         function calculateNextPrediction() {
             if (history.length >= MAX_ROUNDS) return;
 
@@ -641,20 +662,17 @@
             let reason = "";
             let strategyUsed = "综合研判";
 
-            // 1. 基础算牌分
             let mathB = parseFloat(document.getElementById('prob-b').innerText);
             let mathP = parseFloat(document.getElementById('prob-p').innerText);
             
             if (mathB > mathP) { scoreB += 1.5; strategyUsed = "算牌偏庄"; }
             else if (mathP > mathB) { scoreP += 1.5; strategyUsed = "算牌偏闲"; }
 
-            // 2. 路单爆发分
             if (cleanHistory.length >= 2) {
                 let last = cleanHistory[cleanHistory.length - 1];
                 let prev = cleanHistory[cleanHistory.length - 2];
                 let prev2 = cleanHistory.length >= 3 ? cleanHistory[cleanHistory.length - 3] : null;
 
-                // 连龙
                 if (prev2 && last === prev && prev === prev2) {
                     let streak = 1;
                     for (let i = cleanHistory.length - 2; i >= 0; i--) { if (cleanHistory[i] === last) streak++; else break; }
@@ -667,12 +685,10 @@
                         else { scoreB += 3.0; reason = "抓断龙"; }
                     }
                 }
-                // 单跳
                 else if (prev2 && last !== prev && prev !== prev2 && last === prev2) {
                     if (last === 'B') { scoreP += 3.5; reason = "单跳反打"; } 
                     else { scoreB += 3.5; reason = "单跳反打"; }
                 }
-                // 双跳
                 else if (cleanHistory.length >= 4) {
                     let prev3 = cleanHistory[cleanHistory.length - 4];
                     if (last === prev && prev2 === prev3 && last !== prev2) {
@@ -680,14 +696,12 @@
                         else { scoreB += 3.0; reason = "双跳反打"; }
                     }
                 }
-                // 如果只连了2个，稍微顺应一下
                 else if (last === prev) {
                     if (last === 'B') { scoreB += 1.0; reason = "二连顺跟"; } 
                     else { scoreP += 1.0; reason = "二连顺跟"; }
                 }
             }
 
-            // 3. 抽水惩罚 (庄扣分)
             let penaltyB = 1.0; 
             if (currentCommMode === 'standard') penaltyB = 0.95; 
             if (currentCommMode === 'no6') penaltyB = 0.85;      
@@ -695,7 +709,6 @@
             if (currentCommMode === 'super') penaltyB = 0.85;    
             scoreB = scoreB * penaltyB;
 
-            // 4. 判定 (绝不轻易观望)
             if (scoreB > scoreP) {
                 currentPrediction = "庄";
                 currentStrategy = reason || strategyUsed;
@@ -703,7 +716,6 @@
                 currentPrediction = "闲";
                 currentStrategy = reason || strategyUsed;
             } else {
-                // 极端平局，根据算牌硬推，绝不给 "?"
                 currentPrediction = mathB >= mathP ? "庄" : "闲";
                 currentStrategy = "极限平局判断";
             }
@@ -771,31 +783,57 @@
                 document.getElementById('history-list-view').style.display = 'none'; document.getElementById('data-view').style.display = 'block';
             }
         }
+        
         function generateBackupCode() {
             let allData = { current: localStorage.getItem('baccarat_v3_current'), archives: localStorage.getItem('baccarat_v3_archives') };
             let code = btoa(encodeURIComponent(JSON.stringify(allData)));
             document.getElementById('migration-code').value = code;
-            const textarea = document.getElementById('migration-code'); textarea.select(); document.execCommand('copy');
-            alert("备份代码已生成并自动复制！请发到微信保存。");
-        }
-        function restoreFromBackupCode() {
-            let code = document.getElementById('migration-code').value.trim();
-            if (!code) { alert("请先粘贴备份代码！"); return; }
+            const textarea = document.getElementById('migration-code'); 
+            textarea.select(); 
+            
             try {
-                let jsonStr = decodeURIComponent(atob(code));
-                let allData = JSON.parse(jsonStr);
-                if (allData.current) localStorage.setItem('baccarat_v3_current', allData.current);
-                if (allData.archives) localStorage.setItem('baccarat_v3_archives', allData.archives);
-                alert("数据恢复成功！即将刷新页面。"); location.reload();
-            } catch(e) { alert("备份代码有误或已损坏，请检查！"); }
+                document.execCommand('copy');
+                showToast("备份代码已复制！请保存到微信。", "#00ffff");
+            } catch (err) {
+                showToast("请长按输入框手动复制！", "#ff9900");
+            }
         }
+        
+        function restoreFromBackupCode() {
+            let rawCode = document.getElementById('migration-code').value.trim();
+            if (!rawCode) { showToast("请先粘贴备份代码！", "#ff4444"); return; }
+            
+            // 去掉所有非法字符（比如换行、空格），防止报错
+            let cleanCode = rawCode.replace(/[^A-Za-z0-9+/=]/g, '');
+            
+            try {
+                let jsonStr = decodeURIComponent(atob(cleanCode));
+                let allData = JSON.parse(jsonStr);
+                
+                if (allData.current) {
+                    localStorage.setItem('baccarat_v3_current', allData.current);
+                }
+                if (allData.archives) {
+                    localStorage.setItem('baccarat_v3_archives', allData.archives);
+                }
+                
+                // 重新加载数据并刷新UI，不刷新页面
+                loadData();
+                if(history.length < MAX_ROUNDS) calculateNextPrediction();
+                renderUI();
+                closeArchive();
+                showToast("数据恢复成功！", "#00ffff");
+                
+            } catch(e) { 
+                showToast("代码有误或已损坏，请检查是否完整复制！", "#ff4444"); 
+            }
+        }
+        
         function openArchive() { switchModalTab('list'); renderArchiveList(); document.getElementById('archive-modal').style.display = 'flex'; }
         function closeArchive() { document.getElementById('archive-modal').style.display = 'none'; }
         function saveCurrentShoeToArchive() {
             if (history.length === 0 && cardHistory.length === 0) {
-                let btn = document.getElementById('btn-save-archive');
-                btn.innerText = "当前数据为空！"; btn.style.background = "#ff4444";
-                setTimeout(() => { btn.innerText = "保存当前牌靴到档案"; btn.style.background = "#d4af37"; }, 1500); return;
+                showToast("当前数据为空！", "#ff4444"); return;
             }
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
             let now = new Date();
@@ -803,9 +841,7 @@
             let newArchive = { id: Date.now().toString(), name: name, time: now.toLocaleString(), data: { history, predictionHistory, hitCount, totalCards, cardHistory, deckCount, aiBrain } };
             archives.unshift(newArchive); localStorage.setItem('baccarat_v3_archives', JSON.stringify(archives));
             renderArchiveList();
-            let btn = document.getElementById('btn-save-archive');
-            btn.innerText = "保存成功！"; btn.style.background = "#00ffff";
-            setTimeout(() => { btn.innerText = "保存当前牌靴到档案"; btn.style.background = "#d4af37"; }, 1500);
+            showToast("保存成功！", "#00ffff");
         }
         function renderArchiveList() {
             let archives = JSON.parse(localStorage.getItem('baccarat_v3_archives') || '[]');
