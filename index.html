@@ -5,317 +5,370 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>红蓝包赢 V3</title>
 <style>
-body{background-color:#111;color:#d4af37;font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh;overflow:hidden;user-select:none}
-.header{padding:4px;border-bottom:1px solid #333;text-align:center;background:#0a0a0a}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background-color:#111;color:#d4af37;font-family:sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.header{padding:2px;border-bottom:1px solid #333;text-align:center;background:#0a0a0a}
 .title{font-size:14px;font-weight:bold}
-.prob-box{display:flex;justify-content:space-around;background:#1a1a1a;padding:4px;margin-top:4px;border-radius:4px}
+.version{font-size:10px;color:#ff4444}
+.prob-box{display:flex;justify-content:space-around;background:#1a1a1a;padding:2px;border-radius:2px;border:1px solid #333;margin-top:2px}
 .prob-item{text-align:center;width:30%}
+.prob-label{font-size:10px;color:#888}
 .prob-val{font-size:14px;font-weight:bold}
 .banker{color:#ff4444}.player{color:#4444ff}.tie{color:#44ff44}
-.pred-box{margin:4px;padding:6px;text-align:center;background:#222;border:1px solid #444;border-radius:4px;font-size:13px}
-.pred-b{color:#ff4444;font-weight:bold;font-size:16px}
-.pred-p{color:#4444ff;font-weight:bold;font-size:16px}
-.pred-o{color:#888;font-weight:bold;font-size:16px}
-.vote-info{color:#00ffff;font-size:11px;margin-top:4px}
-.stats{display:flex;background:#222;padding:4px;font-size:10px;color:#ccc;flex-wrap:wrap}
-.stat-item{flex:1 1 16%;text-align:center}
-.stat-val{font-weight:bold;color:#d4af37;font-size:12px;display:block}
-.deck-panel{display:flex;justify-content:space-around;background:#1a1a1a;padding:4px;margin:4px;border:1px solid #333}
-.deck-item{text-align:center;font-size:11px;color:#888}
-.deck-val{font-size:13px;font-weight:bold;color:#d4af37;display:block}
-.road-container{padding:4px;background:#0a0a0a;flex:none;display:flex;flex-direction:column;gap:4px}
-.road-box{display:flex;background:#1a1a1a;border:1px solid #333;height:105px;overflow:hidden}
-.road-title{width:25px;font-size:11px;color:#d4af37;background:#222;border-right:1px solid #333;display:flex;justify-content:center;align-items:center;writing-mode:vertical-lr}
-.scroll-area{flex:1;overflow-x:auto;display:flex;align-items:flex-start;padding:2px}
-.col-wrap{display:flex;gap:2px}
-.road-col{display:flex;flex-direction:column;gap:2px;width:20px}
-.cell{width:20px;height:20px;position:relative;display:flex;justify-content:center;align-items:center;font-weight:bold;font-size:11px;border-radius:50%;border:1px solid transparent}
-.cell.is-error::after{content:'×';position:absolute;color:red;font-size:20px;font-weight:bold;top:50%;left:50%;transform:translate(-50%,-50%)}
-.cell.B{color:#ff4444;border-color:#ff4444}.cell.P{color:#4444ff;border-color:#4444ff}.cell.T{color:#44ff44;border-color:#44ff44}
-.cell.PRED_B{color:#ff8888;border-style:dashed}.cell.PRED_P{color:#8888ff;border-style:dashed}.cell.PRED_观望{color:#ffd700;border-style:dotted}
+.prediction-box{margin:2px;padding:4px;text-align:center;border-radius:4px;font-size:13px;background:#222;border:1px solid #444;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.pred-b{color:#ff4444;font-weight:bold;font-size:15px}
+.pred-p{color:#4444ff;font-weight:bold;font-size:15px}
+.pred-o{color:#888888;font-weight:bold;font-size:15px}
+.pred-reason{color:#888;font-size:11px}
+.vote-info{color:#00ffff;font-size:11px;border-left:1px solid #555;padding-left:8px}
+.stats-panel{display:flex;background:#222;padding:4px 2px;border-bottom:1px solid #333;font-size:10px;color:#ccc;flex-wrap:wrap}
+.stat-item{flex:1 1 16%;text-align:center;border-right:1px solid #444;margin-bottom:2px}
+.stat-item:nth-child(6n){border-right:none}
+.stat-val{font-weight:bold;color:#d4af37;font-size:12px;display:block;margin-top:2px}
+.stat-val.hit{color:#44ff44}.stat-val.miss{color:#ff4444}.stat-val.wait{color:#888}.stat-val.acc{color:#ffd700}
+.deck-panel{display:flex;justify-content:space-between;background:#1a1a1a;padding:4px;margin:2px;border:1px solid #333;border-radius:2px}
+.deck-item{display:flex;flex-direction:column;align-items:center;width:8%}
+.deck-label{font-size:11px;color:#888}
+.deck-val{font-size:13px;font-weight:bold;color:#d4af37}
+.deck-val-dark{color:#ff5555}
+.road-container{padding:2px;background:#0a0a0a;flex:none;display:flex;flex-direction:column;gap:2px}
+.road-box{display:flex;flex-direction:row;background:#1a1a1a;border:1px solid #333;border-radius:2px;height:105px;overflow:hidden;width:100%}
+.road-title{width:30px;height:105px;font-size:11px;color:#d4af37;background:#222;border-right:1px solid #444;display:flex;justify-content:center;align-items:center;writing-mode:vertical-lr;letter-spacing:2px}
+.scroll-area{flex:1;height:105px;overflow-x:auto;overflow-y:hidden;display:flex;align-items:flex-start;background-image:linear-gradient(to right,#333 1px,transparent 1px),linear-gradient(to bottom,#333 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px}
+.col-wrap{display:flex;flex-direction:row;height:100%;min-width:100%}
+.road-col{display:flex;flex-direction:column;width:20px}
+.cell{width:20px;height:20px;position:relative;display:flex;justify-content:center;align-items:center;font-weight:bold;font-size:11px;box-sizing:border-box}
+.cell::before{content:'';position:absolute;top:1px;left:1px;right:1px;bottom:1px;border-radius:50%;border:1px solid transparent;z-index:0}
+.cell span{position:relative;z-index:1}
+.cell.is-error::after{content:'×';position:absolute;color:#ff0000;font-size:22px;font-weight:bold;z-index:10;top:50%;left:50%;transform:translate(-50%,-50%);text-shadow:0 0 2px #000}
+.cell.B{color:#ff4444}.cell.B::before{border-color:#ff4444}
+.cell.P{color:#4444ff}.cell.P::before{border-color:#4444ff}
+.cell.T{color:#44ff44}.cell.T::before{border-color:#44ff44}
+.cell.BP{color:#ff4444}.cell.BP::before{border-color:#ff4444;background:rgba(255,68,68,0.3)}
+.cell.PP{color:#4444ff}.cell.PP::before{border-color:#4444ff;background:rgba(68,68,255,0.3)}
+.cell.empty::before{display:none}
+.cell.PRED_B{color:#ff8888}.cell.PRED_B::before{border-color:#ff8888;border-style:dashed}
+.cell.PRED_P{color:#8888ff}.cell.PRED_P::before{border-color:#8888ff;border-style:dashed}
+.cell.PRED_观望{color:#ffd700}.cell.PRED_观望::before{border-color:#ffd700;border-style:dotted}
 .spacer{flex:1}
-.footer{background:#222;padding:6px;border-top:1px solid #444}
-.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
-.key-btn{padding:8px;background:#333;border:1px solid #555;border-radius:4px;color:#fff;font-size:14px}
-.btn-row{display:flex;gap:4px;margin-bottom:6px}
-.btn-sm{flex:1;padding:8px;border-radius:4px;border:1px solid #d4af37;background:#332b11;color:#d4af37;font-size:12px}
+.mm-panel{background:#1a1a1a;border-top:1px solid #333;padding:4px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#ccc}
+.mm-select{background:#222;color:#d4af37;border:1px solid #555;border-radius:4px;padding:2px}
+.mm-info{color:#00ffff;font-weight:bold}
+.played-area{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:2px 4px;background:#000;border-top:1px solid #333;height:24px;align-items:center;flex:none}
+.played-card{background:#333;color:#00ffff;font-size:11px;font-weight:bold;padding:1px 8px;border-radius:10px;border:1px solid #555;flex-shrink:0}
+.footer{background:#222;padding:4px 4px 20px 4px;border-top:2px solid #444;flex:none}
+.input-area{display:flex;gap:4px;margin-bottom:4px}
+.card-keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex:1}
+.key-btn{padding:8px 0;background:#333;border:1px solid #555;border-radius:6px;color:#fff;font-size:14px;font-weight:bold;box-shadow:0 2px 0 #111}
+.key-btn:active{transform:translateY(2px);box-shadow:none}
+.btn-clear{background:#551111;color:#ff4444;border-color:#882222}
+.btn-row{display:flex;gap:4px;margin-bottom:4px}
+.btn-sm{flex:1;padding:6px 0;border-radius:4px;border:1px solid #d4af37;font-size:12px;background:#332b11;color:#d4af37;font-weight:bold}
+.btn-sm:active{background:#555}
 .btn-sm.red{border-color:#ff4444;color:#ff4444;background:#331111}
 .btn-sm.blue{border-color:#00ffff;color:#00ffff;background:#113333}
-.btn-act{flex:1;padding:12px;border:none;border-radius:4px;font-size:16px;font-weight:bold;color:#fff}
-.btn-b{background:#cc0000}.btn-p{background:#0000cc}.btn-t{background:#008800}.btn-u{background:#e6b800;color:#000}
-.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);justify-content:center;align-items:center;z-index:100}
-.modal-box{background:#1a1a1a;border:1px solid #d4af37;border-radius:8px;width:90%;max-height:85%;display:flex;flex-direction:column}
-.modal-head{padding:10px;border-bottom:1px solid #333;display:flex;justify-content:space-between}
-.modal-body{padding:10px;overflow-y:auto}
-.data-area{width:100%;height:100px;background:#000;color:#0f0;border:1px solid #444;font-size:12px;margin-bottom:10px;padding:4px}
-.btn-data{width:100%;padding:10px;background:#d4af37;color:#000;border:none;margin-bottom:10px;font-weight:bold}
-#toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:#000;color:#00ffff;border:1px solid #00ffff;padding:10px;border-radius:4px;display:none;z-index:999}
+.comm-row{display:flex;gap:4px;margin-bottom:4px}
+.btn-comm{flex:1;padding:4px 0;border-radius:4px;border:1px solid #555;font-size:11px;background:transparent;color:#888}
+.btn-comm.active{border-color:#00ffff;color:#00ffff;background:#003333}
+.pair-row{display:flex;gap:4px;margin-bottom:4px}
+.btn-pair{flex:1;padding:8px 0;border-radius:6px;border:1px solid #555;font-size:14px;background:transparent;color:#fff;font-weight:bold}
+.btn-pair.bp{color:#ff4444;border-color:#ff4444}
+.btn-pair.pp{color:#4444ff;border-color:#4444ff}
+.action-row{display:flex;gap:4px}
+.btn-act{flex:1;padding:12px 0;border:none;border-radius:6px;font-size:16px;font-weight:bold;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,0.5)}
+.btn-act:active{transform:translateY(3px);box-shadow:none}
+.btn-banker{background-color:#cc0000;flex:1.5}.btn-player{background-color:#0000cc;flex:1.5}.btn-tie{background-color:#008800}.btn-undo{background-color:#e6b800;color:#000}
+.btn-act.disabled,.btn-pair.disabled{opacity:0.3;pointer-events:none}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:100;justify-content:center;align-items:center}
+.modal-content{background:#1a1a1a;border:1px solid #d4af37;border-radius:8px;width:90%;max-height:85%;display:flex;flex-direction:column}
+.modal-header{padding:10px;border-bottom:1px solid #333;display:flex;justify-content:space-between;align-items:center}
+.modal-title{color:#d4af37;font-size:16px;font-weight:bold}
+.btn-close{background:transparent;border:none;color:#ff4444;font-size:20px;font-weight:bold}
+.modal-tabs{display:flex;border-bottom:1px solid #333}
+.modal-tab{flex:1;text-align:center;padding:10px;color:#888;font-size:14px;font-weight:bold}
+.modal-tab.active{color:#d4af37;border-bottom:2px solid #d4af37}
+.modal-body{padding:10px;overflow-y:auto;flex:1}
+.data-area{width:100%;height:120px;background:#000;color:#00ffff;border:1px solid #444;padding:5px;font-size:12px;font-family:monospace;margin-bottom:10px;resize:none}
+.btn-action-data{width:100%;padding:10px;background:#d4af37;color:#000;border:none;border-radius:4px;font-weight:bold;margin-bottom:10px}
+#toast-msg{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.9);color:#00ffff;border:1px solid #00ffff;padding:10px 20px;border-radius:5px;font-size:14px;font-weight:bold;z-index:9999;display:none;text-align:center;box-shadow:0 0 10px rgba(0,255,255,0.5)}
+.burn-keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.burn-btn{padding:15px 0;background:#333;border:1px solid #555;border-radius:6px;color:#fff;font-size:16px;font-weight:bold}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#222;border:1px solid #444;border-radius:4px;margin-bottom:8px}
+.history-info{flex:1}
+.history-name{font-size:14px;color:#fff;margin-bottom:4px}
+.history-detail{font-size:12px;color:#888}
+.history-actions{display:flex;gap:6px}
+.btn-load{background:#00ffff;color:#000;border:none;padding:6px 12px;border-radius:4px;font-weight:bold}
+.btn-del{background:#ff4444;color:#fff;border:none;padding:6px 12px;border-radius:4px;font-weight:bold}
+.modal-footer{padding:10px;border-top:1px solid #333;text-align:center}
+.btn-save-archive{background:#d4af37;color:#000;border:none;padding:12px 20px;border-radius:4px;font-weight:bold;width:100%;font-size:15px}
 ::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
-<div id="toast"></div>
+<div id="toast-msg"></div>
 <div class="header">
-<div class="title">红蓝包赢 V3 (纯净版)</div>
+<div class="title">红蓝包赢 V3 <span class="version">(进阶版 V10.5)</span></div>
 <div class="prob-box">
-<div class="prob-item"><div class="prob-val banker" id="pb">45.86%</div></div>
-<div class="prob-item"><div class="prob-val player" id="pp">44.62%</div></div>
-<div class="prob-item"><div class="prob-val tie">9.52%</div></div>
+<div class="prob-item"><div class="prob-label">庄胜</div><div class="prob-val banker" id="prob-b">45.86%</div></div>
+<div class="prob-item"><div class="prob-label">闲胜</div><div class="prob-val player" id="prob-p">44.62%</div></div>
+<div class="prob-item"><div class="prob-label">和局</div><div class="prob-val tie" id="prob-t">9.52%</div></div>
 </div>
 </div>
-<div class="pred-box">
+<div class="prediction-box" id="prediction-box">
 <span id="pred-type" class="pred-o">观望</span>
-<div class="vote-info">庄票:<span id="vb">0</span> / 闲票:<span id="vp">0</span></div>
-<div id="pred-reason" style="font-size:11px;color:#888">等待数据</div>
+<span class="vote-info">庄票:<span id="vote-b" style="color:#ff4444">0</span> / 闲票:<span id="vote-p" style="color:#4444ff">0</span></span>
+<div class="pred-reason" id="pred-reason" style="width:100%">(等待数据)</div>
 </div>
-<div class="stats">
-<div class="stat-item">局数<br><span class="stat-val" id="st-total">0/66</span></div>
-<div class="stat-item">有效<br><span class="stat-val" id="st-pred">0</span></div>
-<div class="stat-item">命中<br><span class="stat-val" id="st-hit" style="color:#44ff44">0</span></div>
-<div class="stat-item">错误<br><span class="stat-val" id="st-miss" style="color:#ff4444">0</span></div>
-<div class="stat-item">观望<br><span class="stat-val" id="st-wait">0</span></div>
-<div class="stat-item">命中率<br><span class="stat-val" id="st-acc" style="color:#ffd700">0%</span></div>
+<div class="stats-panel">
+<div class="stat-item">局数<br><span class="stat-val" id="stat-total">0/66</span></div>
+<div class="stat-item">有效预测<br><span class="stat-val" id="stat-predicts">0</span></div>
+<div class="stat-item">命中<br><span class="stat-val hit" id="stat-hits">0</span></div>
+<div class="stat-item">错误<br><span class="stat-val miss" id="stat-miss">0</span></div>
+<div class="stat-item">观望<br><span class="stat-val wait" id="stat-waits">0</span></div>
+<div class="stat-item">实际命中率<br><span class="stat-val acc" id="stat-accuracy">0%</span></div>
 </div>
 <div class="deck-panel" id="deck-panel"></div>
 <div class="road-container">
 <div class="road-box">
-<div class="road-title">实际</div>
+<div class="road-title" style="color:#d4af37;">实际珠盘</div>
 <div class="scroll-area" id="bead-scroll"><div class="col-wrap" id="bead-plate"></div></div>
 </div>
-<div class="road-box">
-<div class="road-title">预测</div>
+<div class="road-box" style="margin-top:2px">
+<div class="road-title" style="color:#00ffff;">预测路单</div>
 <div class="scroll-area" id="pred-scroll"><div class="col-wrap" id="pred-plate"></div></div>
 </div>
 </div>
 <div class="spacer"></div>
+<div class="mm-panel">
+<div>
+<select class="mm-select" id="mm-strategy" onchange="calcMM()">
+<option value="flat">平注 (1x)</option>
+<option value="martingale">马丁格尔 (亏加)</option>
+<option value="anti-martingale">反马丁 (赢加)</option>
+</select>
+</div>
+<div>建议下注：<span class="mm-info" id="mm-amount">1</span> 单位</div>
+</div>
+<div class="played-area" id="played-area"></div>
 <div class="footer">
-<div class="keypad">
+<div class="input-area">
+<div class="card-keypad">
 <button class="key-btn" onclick="inputCard(1)">A</button><button class="key-btn" onclick="inputCard(2)">2</button><button class="key-btn" onclick="inputCard(3)">3</button><button class="key-btn" onclick="inputCard(4)">4</button><button class="key-btn" onclick="inputCard(5)">5</button><button class="key-btn" onclick="inputCard(6)">6</button><button class="key-btn" onclick="inputCard(7)">7</button><button class="key-btn" onclick="inputCard(8)">8</button><button class="key-btn" onclick="inputCard(9)">9</button><button class="key-btn" onclick="inputCard(0)">10/公</button>
 </div>
-<div class="btn-row">
-<button class="btn-sm" onclick="openModal('archive')">数据档案</button>
-<button class="btn-sm blue" onclick="openModal('burn')">削牌</button>
-<button class="btn-sm" onclick="resetRoad()">换靴</button>
-<button class="btn-sm red" onclick="resetAll()">重置</button>
+<button class="key-btn btn-clear" style="width:50px" onclick="undoCard()">退<br>牌</button>
+</div>
+<div class="comm-row">
+<button class="btn-comm active" id="comm-standard" onclick="setCommMode('standard')">标准(5%)</button><button class="btn-comm" id="comm-no6" onclick="setCommMode('no6')">免佣(6点半水)</button><button class="btn-comm" id="comm-no7" onclick="setCommMode('no7')">免佣(7点半水)</button><button class="btn-comm" id="comm-super" onclick="setCommMode('super')">极氪(抽10%)</button>
 </div>
 <div class="btn-row">
-<button class="btn-act btn-b" onclick="recordResult('B')">庄</button>
-<button class="btn-act btn-p" onclick="recordResult('P')">闲</button>
-<button class="btn-act btn-t" onclick="recordResult('T')">和</button>
-<button class="btn-act btn-u" onclick="undo()">回退</button>
+<button class="btn-sm" onclick="openArchive()">数据档案</button><button class="btn-sm blue" onclick="openBurnModal()">开局削牌</button><button class="btn-sm" id="btn-reset-road" onclick="resetRoad()">换靴清空(留AI)</button><button class="btn-sm red" id="btn-reset-all" onclick="resetAll()">彻底重置</button>
+</div>
+<div class="pair-row">
+<button class="btn-pair bp" id="btn-bp" onclick="recordPair('BP')">庄对</button><button class="btn-pair pp" id="btn-pp" onclick="recordPair('PP')">闲对</button>
+</div>
+<div class="action-row">
+<button class="btn-act btn-banker" id="btn-b" onclick="recordResult('B')">庄</button><button class="btn-act btn-player" id="btn-p" onclick="recordResult('P')">闲</button><button class="btn-act btn-tie" id="btn-t" onclick="recordResult('T')">和</button><button class="btn-act btn-undo" onclick="undo()">回退</button>
 </div>
 </div>
-<div class="modal" id="burn">
-<div class="modal-box">
-<div class="modal-head"><span>选择明牌</span><button onclick="closeModal('burn')">✕</button></div>
-<div class="modal-body"><div class="keypad">
-<button class="key-btn" onclick="burn(1)">A</button><button class="key-btn" onclick="burn(2)">2</button><button class="key-btn" onclick="burn(3)">3</button><button class="key-btn" onclick="burn(4)">4</button><button class="key-btn" onclick="burn(5)">5</button><button class="key-btn" onclick="burn(6)">6</button><button class="key-btn" onclick="burn(7)">7</button><button class="key-btn" onclick="burn(8)">8</button><button class="key-btn" onclick="burn(9)">9</button><button class="key-btn" onclick="burn(10)">10</button><button class="key-btn" onclick="burn(11)">J</button><button class="key-btn" onclick="burn(12)">Q</button><button class="key-btn" onclick="burn(13)">K</button>
-</div></div>
-</div>
-</div>
-<div class="modal" id="archive">
-<div class="modal-box">
-<div class="modal-head"><span>档案与训练</span><button onclick="closeModal('archive')">✕</button></div>
+<div class="modal-overlay" id="burn-modal">
+<div class="modal-content" style="max-height:70%">
+<div class="modal-header"><div class="modal-title">请选择翻出的明牌牌面</div><button class="btn-close" onclick="closeBurnModal()">✕</button></div>
 <div class="modal-body">
-<textarea id="code-area" class="data-area" placeholder="在此粘贴备份代码或推演数据..."></textarea>
-<button class="btn-data" onclick="backup()">生成备份代码</button>
-<button class="btn-data" onclick="restore()">读取备份恢复</button>
-<button class="btn-data" style="background:#ff9900" onclick="train()">开始AI极速训练</button>
+<p style="color:#888;font-size:12px;margin-bottom:10px">规则：系统扣除1张明牌，并直接扣除对应数量的暗牌。</p>
+<div class="burn-keypad">
+<button class="burn-btn" onclick="burnCards(1)">A</button><button class="burn-btn" onclick="burnCards(2)">2</button><button class="burn-btn" onclick="burnCards(3)">3</button><button class="burn-btn" onclick="burnCards(4)">4</button><button class="burn-btn" onclick="burnCards(5)">5</button><button class="burn-btn" onclick="burnCards(6)">6</button><button class="burn-btn" onclick="burnCards(7)">7</button><button class="burn-btn" onclick="burnCards(8)">8</button><button class="burn-btn" onclick="burnCards(9)">9</button><button class="burn-btn" onclick="burnCards(10)">10</button><button class="burn-btn" onclick="burnCards(11)">J</button><button class="burn-btn" onclick="burnCards(12)">Q</button><button class="burn-btn" onclick="burnCards(13)">K</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal-overlay" id="archive-modal">
+<div class="modal-content">
+<div class="modal-header"><div class="modal-title">数据与档案中心</div><button class="btn-close" onclick="closeArchive()">✕</button></div>
+<div class="modal-tabs">
+<div class="modal-tab active" id="tab-list" onclick="switchModalTab('list')">历史档案</div><div class="modal-tab" id="tab-data" onclick="switchModalTab('data')">备份与恢复</div><div class="modal-tab" id="tab-train" onclick="switchModalTab('train')">AI 强化训练</div>
+</div>
+<div class="modal-body" id="history-list-view">
+<div id="history-list"></div>
+<button class="btn-save-archive" id="btn-save-archive" onclick="saveCurrentShoeToArchive()">保存当前牌靴到档案</button>
+</div>
+<div class="modal-body" id="data-view" style="display:none">
+<p style="color:#888;font-size:12px;margin-bottom:10px">提示：换手机或重装APP时，先在此处“生成备份代码”并复制保存。恢复数据即可还原所有记录。</p>
+<textarea id="migration-code" class="data-area" placeholder="点击下方按钮生成备份代码，或在此处粘贴您的备份代码..."></textarea>
+<button class="btn-action-data" onclick="generateBackupCode()">生成并复制备份代码</button><button class="btn-action-data" style="background:#00ffff" onclick="restoreFromBackupCode()">读取代码并恢复全部数据</button>
+</div>
+<div class="modal-body" id="train-view" style="display:none">
+<p style="color:#ff9900;font-size:12px;margin-bottom:10px">提示：粘贴推演数据（如：B,P,T,B...），AI将在后台进行极速模拟学习。</p>
+<textarea id="train-data" class="data-area" placeholder="在此粘贴推演数据序列..."></textarea>
+<button class="btn-action-data" style="background:#ff9900;color:#000" onclick="startAITraining()">开始极速推演学习</button>
 </div>
 </div>
 </div>
 <script>
-let history=[],predHist=[],snapshots=[],totalCards=416,cards=[],deck={0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};
-let currPred="观望",currStrat="",stat={total:0,pred:0,hit:0,miss:0,wait:0},missCount=0;
-let brain={"追长龙":10,"反长龙":10,"单跳":10,"双跳":10,"基础概率":10,"条件概率":10,"贝叶斯":10,"马尔可夫":10};
-let votes=[];
+const MAX_ROUNDS=66;let history=[],predictionHistory=[],snapshots=[];let totalCards=416,cardHistory=[];let deckCount={0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};let currentPrediction="观望",currentStrategy="",currentCommMode='standard';let stat={total:0,predicts:0,hits:0,miss:0,waits:0};let isFrozen=false,consecutiveMiss=0;let confirmResetRoad=false,confirmResetAll=false;
+let aiBrain={"追长龙":10,"反长龙":10,"单跳":10,"双跳":10,"基础概率":10,"条件概率":10,"贝叶斯":10,"马尔可夫":10};
+let currentStrategyVotes = [];
 
-function init(){
-    let p=document.getElementById('deck-panel'),h='';
-    for(let i=1;i<=9;i++)h+=`<div class="deck-item"><span>${i}</span><span class="deck-val" id="dv${i}">32</span></div>`;
-    h+=`<div class="deck-item"><span>公</span><span class="deck-val" id="dv0">128</span></div>`;
-    p.innerHTML=h;
-    load(); predict(); render();
-}
-
-function save(){localStorage.setItem('bacc',JSON.stringify({history,predHist,stat,totalCards,cards,deck,brain,snapshots:snapshots.slice(-20)}))}
-function load(){let s=localStorage.getItem('bacc');if(s){let d=JSON.parse(s);history=d.history||[];predHist=d.predHist||[];stat=d.stat||stat;totalCards=d.totalCards||416;cards=d.cards||[];deck=d.deck||deck;if(d.brain)for(let k in brain)if(d.brain[k]!==undefined)brain[k]=d.brain[k];snapshots=d.snapshots||[]}}
-
-function toast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',2000)}
-function openModal(id){document.getElementById(id).style.display='flex'}
-function closeModal(id){document.getElementById(id).style.display='none'}
-
-function takeSnap(){snapshots.push(JSON.parse(JSON.stringify({history,predHist,stat,totalCards,cards,deck,brain,missCount})));if(snapshots.length>50)snapshots.shift()}
-
-function getVotes(src, b){
-    let clean=src.filter(x=>x==='B'||x==='P'), v=[];
-    function add(n,s){v.push({name:n, side:s, w:Math.max(5,Math.min(15,Number(b[n])||10))})}
-    if(clean.length<2)return v;
-    let last=clean[clean.length-1], prev=clean[clean.length-2], strk=1;
-    for(let i=clean.length-2;i>=0;i--){if(clean[i]===last)strk++;else break}
-    if(strk>=2&&strk<4)add("追长龙",last);
-    if(strk>=4)add("反长龙",last==='B'?'P':'B');
-    if(clean.length>=3){let p2=clean[clean.length-3];if(last!==prev&&prev!==p2&&last===p2)add("单跳",last==='B'?'P':'B')}
-    if(clean.length>=4){let p2=clean[clean.length-3],p3=clean[clean.length-4];if(last===prev&&p2===p3&&last!==p2)add("双跳",last==='B'?'P':'B')}
-    let r12=clean.slice(-12);
-    if(r12.length>=8){let bC=r12.filter(x=>x==='B').length,pC=r12.length-bC;if(Math.abs(bC-pC)>=3)add("基础概率",bC>pC?'B':'P')}
-    let cB=0,cP=0;
-    for(let i=0;i<clean.length-1;i++){if(clean[i]===last){if(clean[i+1]==='B')cB++;else cP++}}
-    if(cB+cP>=3&&Math.abs(cB-cP)>=2)add("条件概率",cB>cP?'B':'P');
-    let r20=clean.slice(-20);
-    if(r20.length>=10){let bC=r20.filter(x=>x==='B').length,pC=r20.length-bC;let pB=(bC+1)/(r20.length+2),pP=(pC+1)/(r20.length+2);if(Math.abs(pB-pP)>=0.15)add("贝叶斯",pB>pP?'B':'P')}
-    let mB=0,mP=0;
-    if(clean.length>=4){for(let i=0;i<clean.length-2;i++){if(clean[i]===prev&&clean[i+1]===last){if(clean[i+2]==='B')mB++;else mP++}}}
-    if(mB+mP>=2&&Math.abs(mB-mP)>=1)add("马尔可夫",mB>mP?'B':'P');
-    return v;
-}
-
-function predict(){
-    if(history.length>=66)return;
-    votes=getVotes(history,brain);
-    let sb=0,sp=0;votes.forEach(v=>{if(v.side==='B')sb+=v.w;else sp+=v.w});
-    sb*=0.95; 
-    document.getElementById('vb').innerText=sb.toFixed(1);
-    document.getElementById('vp').innerText=sp.toFixed(1);
-    if(!votes.length||Math.abs(sb-sp)<0.01||Math.max(sb,sp)<10){
-        currPred="观望";currStrat="";
-        document.getElementById('pred-reason').innerText="信号不足/分歧过小，强制观望";
-    }else{
-        let win=sb>sp?'B':'P';
-        currPred=win==='B'?"庄":"闲";
-        currStrat=votes.filter(v=>v.side===win).map(v=>v.name)[0]||"综合";
-        document.getElementById('pred-reason').innerText=`策略:${votes.filter(v=>v.side===win).map(v=>v.name).join(",")}`;
+function showToast(msg,color="#00ffff"){let toast=document.getElementById('toast-msg');toast.innerText=msg;toast.style.color=color;toast.style.borderColor=color;toast.style.display='block';setTimeout(()=>{toast.style.display='none'},2000)}
+window.onload=function(){initDeckPanel();loadData();if(history.length<MAX_ROUNDS)calculateNextPrediction();renderUI()};
+function initDeckPanel(){const panel=document.getElementById('deck-panel');let html='';for(let i=1;i<=9;i++)html+=`<div class="deck-item"><span class="deck-label">${i}</span><span class="deck-val" id="deck-val-${i}">32</span></div>`;html+=`<div class="deck-item"><span class="deck-label">公</span><span class="deck-val" id="deck-val-0">128</span></div>`;html+=`<div class="deck-item"><span class="deck-label" style="color:#ff5555">暗</span><span class="deck-val deck-val-dark" id="deck-val-dark">0</span></div>`;panel.innerHTML=html}
+function saveData(){const data={history,predictionHistory,stat,totalCards,cardHistory,deckCount,currentCommMode,aiBrain,snapshots:snapshots.slice(-20)};localStorage.setItem('baccarat_v3_current',JSON.stringify(data))}
+function loadData(){const saved=localStorage.getItem('baccarat_v3_current');if(saved){try{const data=JSON.parse(saved);history=data.history||[];predictionHistory=data.predictionHistory||[];stat=data.stat||{total:0,predicts:0,hits:0,miss:0,waits:0};totalCards=data.totalCards!==undefined?data.totalCards:416;cardHistory=data.cardHistory||[];deckCount=data.deckCount||{0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};currentCommMode=data.currentCommMode||'standard';snapshots=data.snapshots||[];if(data.aiBrain){for(let key in aiBrain){if(data.aiBrain[key]!==undefined)aiBrain[key]=data.aiBrain[key]}}setCommMode(currentCommMode,true)}catch(e){}}}
+function takeSnapshot(){snapshots.push({history:JSON.parse(JSON.stringify(history)),predictionHistory:JSON.parse(JSON.stringify(predictionHistory)),stat:JSON.parse(JSON.stringify(stat)),totalCards:totalCards,cardHistory:JSON.parse(JSON.stringify(cardHistory)),deckCount:JSON.parse(JSON.stringify(deckCount)),aiBrain:JSON.parse(JSON.stringify(aiBrain)),isFrozen:isFrozen,consecutiveMiss:consecutiveMiss});if(snapshots.length>50)snapshots.shift()}
+function setCommMode(mode,isInit=false){currentCommMode=mode;['standard','no6','no7','super'].forEach(m=>document.getElementById(`comm-${m}`).classList.remove('active'));document.getElementById(`comm-${mode}`).classList.add('active');if(!isInit){saveData();renderUI()}}
+function openBurnModal(){if(history.length>=MAX_ROUNDS){showToast("达到66局，请换靴！","#ff4444");return}document.getElementById('burn-modal').style.display='flex'}
+function closeBurnModal(){document.getElementById('burn-modal').style.display='none'}
+function burnCards(val){if(history.length>=MAX_ROUNDS)return;let numToBurn=(val===1)?1:(val===0?10:val);let targetIdx=(val===0||val>9)?0:val;let totalToDeduct=1+numToBurn;if(totalCards<totalToDeduct){showToast("余牌不足！","#ff4444");return}takeSnapshot();if(deckCount[targetIdx]>0)deckCount[targetIdx]-=1;totalCards-=totalToDeduct;cardHistory.push("削"+(val===11?'J':val===12?'Q':val===13?'K':val));saveData();renderUI();closeBurnModal();showToast(`已扣除 ${totalToDeduct} 张`,"#ff9900")}
+function resetRoad(){let btn=document.getElementById('btn-reset-road');if(!confirmResetRoad){confirmResetRoad=true;btn.innerText="确认换靴?";btn.style.background="#ff4444";setTimeout(()=>{confirmResetRoad=false;btn.innerText="换靴清空(留AI)";btn.style.background="#332b11"},3000)}else{if(history.length>0)autoSaveCurrentShoe();takeSnapshot();history=[];predictionHistory=[];totalCards=416;cardHistory=[];deckCount={0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};stat={total:0,predicts:0,hits:0,miss:0,waits:0};isFrozen=false;consecutiveMiss=0;confirmResetRoad=false;btn.innerText="换靴清空(留AI)";btn.style.background="#332b11";saveData();calculateNextPrediction();renderUI();showToast("换靴成功，AI记忆已保留！","#00ffff")}}
+function autoSaveCurrentShoe(){let archives=JSON.parse(localStorage.getItem('baccarat_v3_archives')||'[]');let now=new Date();let name="自动存档 "+(now.getMonth()+1)+"月"+now.getDate()+"日 "+now.getHours()+":"+String(now.getMinutes()).padStart(2,'0');let newArchive={id:Date.now().toString(),name:name,data:{history,predictionHistory,stat,totalCards,cardHistory,deckCount,aiBrain}};archives.unshift(newArchive);localStorage.setItem('baccarat_v3_archives',JSON.stringify(archives))}
+function resetAll(){let btn=document.getElementById('btn-reset-all');if(!confirmResetAll){confirmResetAll=true;btn.innerText="确认彻底重置?";btn.style.background="#ff4444";setTimeout(()=>{confirmResetAll=false;btn.innerText="彻底重置";btn.style.background="#331111"},3000)}else{takeSnapshot();history=[];predictionHistory=[];totalCards=416;cardHistory=[];deckCount={0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};stat={total:0,predicts:0,hits:0,miss:0,waits:0};isFrozen=false;consecutiveMiss=0;for(let k in aiBrain)aiBrain[k]=10;confirmResetAll=false;btn.innerText="彻底重置";btn.style.background="#331111";saveData();calculateNextPrediction();renderUI();showToast("彻底重置成功，AI记忆已清空！","#00ffff")}}
+function recordResult(type){if(history.length>=MAX_ROUNDS){showToast("达到66局，请换靴！","#ff4444");return}takeSnapshot();stat.total++;predictionHistory.push(currentPrediction);history.push(type);let isHit=false;let isWait=(currentPrediction==="观望");if(type==='B'||type==='P'){if(!isWait){stat.predicts++;if(currentPrediction==="庄"&&type==='B')isHit=true;else if(currentPrediction==="闲"&&type==='P')isHit=true;if(isHit){stat.hits++;consecutiveMiss=0}else{stat.miss++;consecutiveMiss++;if(consecutiveMiss>=3){consecutiveMiss=0;showToast("连续预测失误，系统重新评估策略！","#ff9900")}}}else{stat.waits++}currentStrategyVotes.forEach(v=>{if(v.side===type){aiBrain[v.name]=Math.min(15,(aiBrain[v.name]||10)+2)}else{aiBrain[v.name]=Math.max(5,(aiBrain[v.name]||10)-4)}})}else{if(currentPrediction==="观望"){stat.waits++}}saveData();calculateNextPrediction();renderUI();calcMM();if(history.length===MAX_ROUNDS)setTimeout(()=>showToast("66局已满，请换靴！","#ffd700"),300)}
+function recordPair(type){if(history.length>=MAX_ROUNDS)return;recordResult(type==='BP'?'B':'P')}
+function undo(){if(snapshots.length>0){let prev=snapshots.pop();history=prev.history;predictionHistory=prev.predictionHistory;stat=prev.stat;totalCards=prev.totalCards;cardHistory=prev.cardHistory;deckCount=prev.deckCount;aiBrain=prev.aiBrain;isFrozen=prev.isFrozen;consecutiveMiss=prev.consecutiveMiss;saveData();calculateNextPrediction();renderUI();calcMM();showToast("回退成功，状态已完美恢复！","#00ffff")}else{showToast("没有可回退的操作！","#ff4444")}}
+function inputCard(val){if(history.length>=MAX_ROUNDS||totalCards<=0)return;totalCards--;deckCount[val]--;cardHistory.push(val);saveData();renderUI()}
+function undoCard(){if(cardHistory.length>0){let val=cardHistory.pop();if(typeof val==='string'){let num=val.includes('A')?1:val.includes('J')?11:val.includes('Q')?12:val.includes('K')?13:parseInt(val.replace('削',''));let idx=(num>9)?0:num;totalCards+=(1+num);if(deckCount[idx])deckCount[idx]++}else{totalCards++;deckCount[val]++}saveData();renderUI()}}
+function renderUI(){document.getElementById('stat-total').innerText=history.length+"/66";document.getElementById('stat-predicts').innerText=stat.predicts;document.getElementById('stat-hits').innerText=stat.hits;document.getElementById('stat-miss').innerText=stat.miss;document.getElementById('stat-waits').innerText=stat.waits;let acc=stat.predicts>0?((stat.hits/stat.predicts)*100).toFixed(1):0;document.getElementById('stat-accuracy').innerText=acc+"%";let sumDeck=0;for(let i=1;i<=9;i++){let el=document.getElementById(`deck-val-${i}`);if(el){el.innerText=deckCount[i];sumDeck+=deckCount[i]}}let el0=document.getElementById('deck-val-0');if(el0){el0.innerText=deckCount[0];sumDeck+=deckCount[0]}let elD=document.getElementById('deck-val-dark');if(elD)elD.innerText=Math.max(0,totalCards-sumDeck);let mathB=45.86,mathP=44.62;if(sumDeck>0&&totalCards!==416){let pSum=0;for(let i=1;i<=9;i++)pSum+=deckCount[i]*i;pSum+=deckCount[0]*10;let bias=((pSum/sumDeck)-5.3)*1.5;mathB+=bias;mathP-=bias}let sum=mathB+mathP+9.52;document.getElementById('prob-b').innerText=((mathB/sum)*100).toFixed(2)+"%";document.getElementById('prob-p').innerText=((mathP/sum)*100).toFixed(2)+"%";if(history.length>=MAX_ROUNDS){['btn-b','btn-p','btn-t','btn-bp','btn-pp'].forEach(id=>document.getElementById(id).classList.add('disabled'));document.getElementById('pred-type').innerText="换靴";document.getElementById('pred-type').className="pred-o"}else{['btn-b','btn-p','btn-t','btn-bp','btn-pp'].forEach(id=>document.getElementById(id).classList.remove('disabled'));let tEl=document.getElementById('pred-type');tEl.innerText=currentPrediction;tEl.className=currentPrediction==='庄'?'pred-b':(currentPrediction==='闲'?'pred-p':'pred-o')}renderRoads();renderPlayedArea()}
+function getStrategyVotes(sourceHistory, weights) {
+    const clean = sourceHistory.filter(x => x === 'B' || x === 'P');
+    const votes = [];
+    function addVote(name, side) {
+        const weight = Math.max(5, Math.min(15, Number(weights[name]) || 10));
+        votes.push({ name, side, weight });
     }
-}
-
-function recordResult(type){
-    if(history.length>=66)return toast("已满66局，请换靴！");
-    takeSnap(); stat.total++; predHist.push(currPred); history.push(type);
-    
-    if(type==='B'||type==='P'){
-        if(currPred!=="观望"){
-            stat.pred++;
-            let hit=(currPred==="庄"&&type==='B')||(currPred==="闲"&&type==='P');
-            if(hit){stat.hit++;missCount=0}else{stat.miss++;missCount++;}
-        }else stat.wait++;
-        
-        votes.forEach(v=>{
-            if(v.side===type) brain[v.name]=Math.min(15,(brain[v.name]||10)+2);
-            else brain[v.name]=Math.max(5,(brain[v.name]||10)-4);
-        });
-    }else{
-        if(currPred==="观望") stat.wait++;
+    if (clean.length < 2) return votes;
+    const last = clean[clean.length - 1];
+    const prev = clean[clean.length - 2];
+    let streak = 1;
+    for (let i = clean.length - 2; i >= 0; i--) {
+        if (clean[i] === last) streak++;
+        else break;
     }
-    
-    if(missCount>=3){missCount=0;toast("连错3把，重新评估！")}
-    save();predict();render();
-}
-
-function undo(){
-    if(!snapshots.length)return toast("无法回退");
-    let p=snapshots.pop();history=p.history;predHist=p.predHist;stat=p.stat;totalCards=p.totalCards;cards=p.cards;deck=p.deck;brain=p.brain;missCount=p.missCount;
-    save();predict();render();toast("已回退");
-}
-
-function burn(v){
-    let num=v===1?1:(v===0?10:v), idx=(v===0||v>9)?0:v;
-    if(totalCards<(1+num))return toast("余牌不足");
-    takeSnap(); deck[idx]--; totalCards-=(1+num); cards.push("削"+(v===11?'J':v===12?'Q':v===13?'K':v));
-    save();render();closeModal('burn');
-}
-
-function inputCard(v){if(totalCards<=0)return;totalCards--;deck[v]--;cards.push(v);save();render()}
-
-function resetRoad(){
-    takeSnap();history=[];predHist=[];stat={total:0,pred:0,hit:0,miss:0,wait:0};totalCards=416;cards=[];deck={0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};missCount=0;
-    save();predict();render();toast("换靴成功，保留AI");
-}
-
-function resetAll(){
-    takeSnap();history=[];predHist=[];stat={total:0,pred:0,hit:0,miss:0,wait:0};totalCards=416;cards=[];deck={0:128,1:32,2:32,3:32,4:32,5:32,6:32,7:32,8:32,9:32};missCount=0;
-    for(let k in brain)brain[k]=10;
-    save();predict();render();toast("已彻底重置");
-}
-
-function render(){
-    document.getElementById('st-total').innerText=history.length+"/66";
-    document.getElementById('st-pred').innerText=stat.pred;
-    document.getElementById('st-hit').innerText=stat.hit;
-    document.getElementById('st-miss').innerText=stat.miss;
-    document.getElementById('st-wait').innerText=stat.wait;
-    document.getElementById('st-acc').innerText=(stat.pred>0?((stat.hit/stat.pred)*100).toFixed(1):0)+"%";
-    
-    let sum=0;
-    for(let i=1;i<=9;i++){let el=document.getElementById('dv'+i);if(el){el.innerText=deck[i];sum+=deck[i]}}
-    let el0=document.getElementById('dv0');if(el0){el0.innerText=deck[0];sum+=deck[0]}
-    
-    let t=document.getElementById('pred-type');
-    t.innerText=currPred;
-    t.className=currPred==="庄"?"pred-b":(currPred==="闲"?"pred-p":"pred-o");
-    
-    drawRoad(document.getElementById('bead-plate'),history,null);
-    drawRoad(document.getElementById('pred-plate'),[...predHist,currPred],history);
-}
-
-function drawRoad(g,arr,hist){
-    g.innerHTML='';let maxC=Math.max(15,Math.ceil(arr.length/6)+1),idx=0;
-    for(let c=0;c<maxC;c++){
-        let col=document.createElement('div');col.className='road-col';
-        for(let r=0;r<6;r++){
-            let cell=document.createElement('div');cell.className='cell';
-            if(idx<arr.length){
-                let t=arr[idx], txt='', cls='';
-                if(t==='B'){txt='庄';cls='B'}else if(t==='P'){txt='闲';cls='P'}else if(t==='T'){txt='和';cls='T'}else if(t==='庄'){txt='庄';cls='PRED_B'}else if(t==='闲'){txt='闲';cls='PRED_P'}else if(t==='观望'){txt='?';cls='PRED_观望'}
-                cell.innerHTML=`<span>${txt}</span>`;if(cls)cell.classList.add(cls);
-                if(hist&&idx<hist.length){
-                    let err=(t==='庄'&&hist[idx]==='P')||(t==='闲'&&hist[idx]==='B');
-                    if(err)cell.classList.add('is-error');
-                }
-            }else cell.classList.add('empty');
-            col.appendChild(cell);idx++;
+    if (streak >= 2 && streak < 4) { addVote("追长龙", last); }
+    if (streak >= 4) { addVote("反长龙", last === 'B' ? 'P' : 'B'); }
+    if (clean.length >= 3) {
+        const p2 = clean[clean.length - 3];
+        if (last !== prev && prev !== p2 && last === p2) { addVote("单跳", last === 'B' ? 'P' : 'B'); }
+    }
+    if (clean.length >= 4) {
+        const p2 = clean[clean.length - 3];
+        const p3 = clean[clean.length - 4];
+        if (last === prev && p2 === p3 && last !== p2) { addVote("双跳", last === 'B' ? 'P' : 'B'); }
+    }
+    const recent12 = clean.slice(-12);
+    if (recent12.length >= 8) {
+        const b = recent12.filter(x => x === 'B').length;
+        const p = recent12.length - b;
+        if (Math.abs(b - p) >= 3) { addVote("基础概率", b > p ? 'B' : 'P'); }
+    }
+    let condB = 0, condP = 0;
+    for (let i = 0; i < clean.length - 1; i++) {
+        if (clean[i] === last) {
+            if (clean[i + 1] === 'B') condB++;
+            else condP++;
         }
-        g.appendChild(col);
+    }
+    if (condB + condP >= 3 && Math.abs(condB - condP) >= 2) { addVote("条件概率", condB > condP ? 'B' : 'P'); }
+    const recent20 = clean.slice(-20);
+    if (recent20.length >= 10) {
+        const b = recent20.filter(x => x === 'B').length;
+        const p = recent20.length - b;
+        const posteriorB = (b + 1) / (recent20.length + 2);
+        const posteriorP = (p + 1) / (recent20.length + 2);
+        if (Math.abs(posteriorB - posteriorP) >= 0.15) { addVote("贝叶斯", posteriorB > posteriorP ? 'B' : 'P'); }
+    }
+    let markB = 0, markP = 0;
+    if (clean.length >= 4) {
+        for (let i = 0; i < clean.length - 2; i++) {
+            if (clean[i] === prev && clean[i + 1] === last) {
+                if (clean[i + 2] === 'B') markB++;
+                else markP++;
+            }
+        }
+    }
+    if (markB + markP >= 2 && Math.abs(markB - markP) >= 1) { addVote("马尔可夫", markB > markP ? 'B' : 'P'); }
+    return votes;
+}
+function calculateNextPrediction() {
+    if (history.length >= MAX_ROUNDS) return;
+    currentStrategyVotes = getStrategyVotes(history, aiBrain);
+    let sb = 0, sp = 0;
+    currentStrategyVotes.forEach(v => {
+        if (v.side === 'B') sb += v.weight;
+        if (v.side === 'P') sp += v.weight;
+    });
+    const maxVote = Math.max(sb, sp);
+    const tied = Math.abs(sb - sp) < 0.000001;
+    document.getElementById('vote-b').innerText = sb.toFixed(1);
+    document.getElementById('vote-p').innerText = sp.toFixed(1);
+    if (currentStrategyVotes.length === 0) {
+        currentPrediction = "观望"; currentStrategy = "";
+        document.getElementById('pred-reason').innerText = "有效信号不足，强制观望";
+    } else if (tied) {
+        currentPrediction = "观望"; currentStrategy = "";
+        document.getElementById('pred-reason').innerText = "庄闲投票打平，强制观望";
+    } else if (maxVote < 10) {
+        currentPrediction = "观望"; currentStrategy = "";
+        document.getElementById('pred-reason').innerText = `最高票分 ${maxVote.toFixed(1)}，低于10分，强制观望`;
+    } else {
+        const winningSide = sb > sp ? 'B' : 'P';
+        currentPrediction = winningSide === 'B' ? "庄" : "闲";
+        const supporters = currentStrategyVotes.filter(v => v.side === winningSide).map(v => v.name);
+        currentStrategy = supporters[0] || "";
+        document.getElementById('pred-reason').innerText = `有效策略：${supporters.join("、")}；最高票 ${maxVote.toFixed(1)} 分`;
     }
 }
-
-function backup(){
-    let d={c:localStorage.getItem('bacc')};
-    let code=btoa(encodeURIComponent(JSON.stringify(d)));
-    document.getElementById('code-area').value=code;
-    document.getElementById('code-area').select();
-    try{document.execCommand('copy');toast("代码已复制")}catch(e){toast("请长按复制")}
-}
-
-function restore(){
-    let c=document.getElementById('code-area').value.trim();
-    if(!c)return;
-    try{
-        let j=decodeURIComponent(atob(c.replace(/[^A-Za-z0-9+/=]/g,'')));
-        let d=JSON.parse(j);
-        if(d.c)localStorage.setItem('bacc',d.c);
-        load();predict();render();closeModal('archive');toast("恢复成功");
-    }catch(e){toast("代码有误")}
-}
-
-function train(){
-    let s=document.getElementById('code-area').value.trim();
-    if(!s)return;
-    let seq=s.replace(/[^BPTbpt]/g,'').toUpperCase().split('');
-    if(seq.length<10)return toast("数据太短");
-    let tb=JSON.parse(JSON.stringify(brain)),th=[],thits=0,tbets=0;
-    for(let i=0;i<seq.length;i++){
-        let a=seq[i],v=getVotes(th,tb),sb=0,sp=0;
-        v.forEach(x=>{if(x.side==='B')sb+=x.w;else sp+=x.w});
-        let pred="观望";if(Math.abs(sb-sp)>=0.01&&Math.max(sb,sp)>=10)pred=sb>sp?'B':'P';
-        if((a==='B'||a==='P')&&pred!=="观望"){tbets++;if(pred===a)thits++}
-        if(a==='B'||a==='P')v.forEach(x=>{if(x.side===a)tb[x.name]=Math.min(15,(tb[x.name]||10)+2);else tb[x.name]=Math.max(5,(tb[x.name]||10)-4)});
-        th.push(a);
+function calcMM(){let strat=document.getElementById('mm-strategy').value;let amt=1;document.getElementById('mm-amount').innerText=amt}
+function renderRoads(){renderRoad(document.getElementById('bead-plate'),history,null);renderRoad(document.getElementById('pred-plate'),[...predictionHistory,currentPrediction],history)}
+function renderRoad(grid,dataArray,actualHistory){grid.innerHTML='';let neededCols=Math.max(15,Math.ceil(dataArray.length/6)+1);let index=0;for(let c=0;c<neededCols;c++){let colDiv=document.createElement('div');colDiv.className='road-col';for(let r=0;r<6;r++){let cell=document.createElement('div');cell.className='cell';if(index<dataArray.length){let type=dataArray[index],text='',styleClass='';if(type==='B'){text='庄';styleClass='B'}else if(type==='P'){text='闲';styleClass='P'}else if(type==='T'){text='和';styleClass='T'}else if(type==='BP'){text='庄';styleClass='BP'}else if(type==='PP'){text='闲';styleClass='PP'}else if(type==='庄'){text='庄';styleClass='PRED_B'}else if(type==='闲'){text='闲';styleClass='PRED_P'}else if(type==='观望'){text='?';styleClass='PRED_观望'}cell.innerHTML=`<span>${text}</span>`;if(styleClass)cell.classList.add(styleClass);if(actualHistory&&index<actualHistory.length){let isWrong=false;if(type==='庄'&&(actualHistory[index]==='P'||actualHistory[index]==='PP'))isWrong=true;if(type==='闲'&&(actualHistory[index]==='B'||actualHistory[index]==='BP'))isWrong=true;if(isWrong){cell.classList.add('is-error')}}}else{cell.classList.add('empty')}colDiv.appendChild(cell);index++}grid.appendChild(colDiv)}}
+function renderPlayedArea(){const area=document.getElementById('played-area');area.innerHTML='';let recent=cardHistory.slice(-20);recent.forEach(val=>{let span=document.createElement('span');span.className='played-card';if(typeof val==='string'){span.style.color="#ff4444";span.innerText=val}else{span.innerText=val===0?'10':(val===1?'A':val)}area.appendChild(span)});area.scrollLeft=area.scrollWidth}
+function startAITraining() {
+    let rawStr = document.getElementById('train-data').value.trim();
+    if (!rawStr) { showToast("请先粘贴数据！", "#ff4444"); return; }
+    let sequence = rawStr.replace(/[^BPTbpt]/g, '').toUpperCase().split('');
+    if (sequence.length < 10) { showToast("数据太短！", "#ff4444"); return; }
+    let tBrain = JSON.parse(JSON.stringify(aiBrain));
+    let tHistory = [];
+    let tHits = 0;
+    let tBets = 0;
+    for (let i = 0; i < sequence.length; i++) {
+        const actual = sequence[i];
+        const votes = getStrategyVotes(tHistory, tBrain);
+        let sb = 0;
+        let sp = 0;
+        votes.forEach(v => { if (v.side === 'B') sb += v.weight; if (v.side === 'P') sp += v.weight; });
+        const tied = Math.abs(sb - sp) < 0.000001;
+        const maxVote = Math.max(sb, sp);
+        let prediction = "观望";
+        if (!tied && maxVote >= 10) { prediction = sb > sp ? 'B' : 'P'; }
+        if ((actual === 'B' || actual === 'P') && prediction !== "观望") {
+            tBets++;
+            if (prediction === actual) { tHits++; }
+        }
+        if (actual === 'B' || actual === 'P') {
+            votes.forEach(v => {
+                if (v.side === actual) { tBrain[v.name] = Math.min(15, (tBrain[v.name] || 10) + 2); }
+                else { tBrain[v.name] = Math.max(5, (tBrain[v.name] || 10) - 4); }
+            });
+        }
+        tHistory.push(actual);
     }
-    brain=tb;save();predict();render();closeModal('archive');
-    toast(`训练完毕，命中率：${tbets>0?(thits/tbets*100).toFixed(1):0}%`);
+    Object.keys(tBrain).forEach(name => { tBrain[name] = Math.max(5, Math.min(15, tBrain[name])); });
+    aiBrain = tBrain;
+    saveData();
+    calculateNextPrediction();
+    renderUI();
+    const rate = tBets > 0 ? (tHits / tBets * 100).toFixed(1) : "暂无有效预测";
+    showToast(`训练完成！有效预测：${tBets}，命中：${tHits}，命中率：${rate}`, "#ffd700");
 }
-
-window.onload=init;
+function switchModalTab(tab){['list','data','train'].forEach(t=>document.getElementById(`tab-${t}`).classList.remove('active'));document.getElementById(`tab-${tab}`).classList.add('active');document.getElementById('history-list-view').style.display=tab==='list'?'block':'none';document.getElementById('data-view').style.display=tab==='data'?'block':'none';document.getElementById('train-view').style.display=tab==='train'?'block':'none'}
+function generateBackupCode(){let allData={current:localStorage.getItem('baccarat_v3_current'),archives:localStorage.getItem('baccarat_v3_archives')};let code=btoa(encodeURIComponent(JSON.stringify(allData)));document.getElementById('migration-code').value=code;const t=document.getElementById('migration-code');t.select();try{document.execCommand('copy');showToast("代码已复制！","#00ffff")}catch(e){showToast("请长按手动复制！","#ff9900")}}
+function restoreFromBackupCode(){let raw=document.getElementById('migration-code').value.trim();if(!raw)return;try{let json=decodeURIComponent(atob(raw.replace(/[^A-Za-z0-9+/=]/g,'')));let all=JSON.parse(json);if(all.current)localStorage.setItem('baccarat_v3_current',all.current);if(all.archives)localStorage.setItem('baccarat_v3_archives',all.archives);loadData();calculateNextPrediction();renderUI();closeArchive();showToast("恢复成功！","#00ffff")}catch(e){showToast("代码有误！","#ff4444")}}
+function openArchive(){switchModalTab('list');renderArchiveList();document.getElementById('archive-modal').style.display='flex'}
+function closeArchive(){document.getElementById('archive-modal').style.display='none'}
+function saveCurrentShoeToArchive(){if(history.length===0)return;let archs=JSON.parse(localStorage.getItem('baccarat_v3_archives')||'[]');let now=new Date();let name="手动存档 "+now.getHours()+":"+now.getMinutes();archs.unshift({id:Date.now().toString(),name:name,data:{history,predictionHistory,stat,totalCards,cardHistory,deckCount,aiBrain}});localStorage.setItem('baccarat_v3_archives',JSON.stringify(archs));renderArchiveList();showToast("已保存！","#00ffff")}
+function renderArchiveList(){let archs=JSON.parse(localStorage.getItem('baccarat_v3_archives')||'[]');let l=document.getElementById('history-list');if(!archs.length){l.innerHTML='<div style="text-align:center;color:#888">暂无档案</div>';return}l.innerHTML=archs.map(a=>`<div class="history-item"><div class="history-info"><div class="history-name">${a.name}</div><div class="history-detail">局数: ${a.data.history.length}</div></div><div class="history-actions"><button class="btn-load" onclick="loadArch('${a.id}')">读取</button><button class="btn-del" onclick="delArch('${a.id}')">删除</button></div></div>`).join('')}
+function loadArch(id){let archs=JSON.parse(localStorage.getItem('baccarat_v3_archives')||'[]');let t=archs.find(a=>a.id===id);if(t){history=t.data.history;predictionHistory=t.data.predictionHistory;stat=t.data.stat;totalCards=t.data.totalCards;cardHistory=t.data.cardHistory;deckCount=t.data.deckCount;aiBrain=t.data.aiBrain;saveData();calculateNextPrediction();renderUI();closeArchive()}}
+function delArch(id){let archs=JSON.parse(localStorage.getItem('baccarat_v3_archives')||'[]');archs=archs.filter(a=>a.id!==id);localStorage.setItem('baccarat_v3_archives',JSON.stringify(archs));renderArchiveList()}
 </script>
 </body>
 </html>
